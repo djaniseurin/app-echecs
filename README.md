@@ -1,0 +1,64 @@
+# Mes ouvertures
+
+Application d'entraînement aux ouvertures d'échecs avec les noirs. Elle fonctionne sans connexion et garde la progression sur le téléphone.
+
+## Commandes
+
+À taper dans le Terminal, dans le dossier `app-echecs`.
+
+| Commande | Effet |
+| --- | --- |
+| `npm install` | Installe les bibliothèques. À faire une fois par ordinateur. |
+| `npm run dev` | Ouvre l'application sur http://localhost:5173. `Ctrl + C` pour arrêter. |
+| `npm test` | Vérifie les données et les règles de révision. |
+| `npm run test:navigateur` | Teste la version de production dans Chrome, sans connexion. |
+| `npm run build` | Fabrique la version à publier, dans `dist`. |
+
+## Publier sur GitHub Pages
+
+L'adresse sera `https://djaniseurin.github.io/app-echecs/`. Avec un compte gratuit, le dépôt doit être public : tout le monde pourra lire le code, mais jamais ta progression.
+
+1. Installe l'outil de GitHub, puis connecte-toi (choisis GitHub.com, HTTPS, puis le navigateur) :
+   `brew install gh` puis `gh auth login`
+2. Garde ton adresse e-mail privée. Sur https://github.com/settings/emails, coche « Keep my email addresses private » et copie l'adresse en `@users.noreply.github.com`.
+3. Prépare le dossier :
+   `git init -b main`
+   `git config user.email "L'ADRESSE-COPIÉE"`
+   `git add .`
+   `git commit -m "Première version"`
+4. Crée le dépôt et envoie le code :
+   `gh repo create app-echecs --public --source=. --push`
+5. Sur la page du dépôt : **Settings**, **Pages**, puis **Source : GitHub Actions**.
+6. Onglet **Actions**, **Publier**, **Run workflow**. Un premier essai en rouge est normal s'il est parti avant l'étape 5.
+
+Pour publier une modification ensuite : `git add .`, `git commit -m "Ce que j'ai changé"`, `git push`. L'accueil de l'application proposera « Mettre à jour ».
+
+## Installer sur le téléphone
+
+**iPhone, dans Safari** : ouvre l'adresse, touche le bouton Partager, puis « Sur l'écran d'accueil », puis « Ajouter ».
+
+**Android, dans Chrome** : ouvre l'adresse, touche le menu ⋮, puis « Ajouter à l'écran d'accueil » ou « Installer l'application ».
+
+Ouvre ensuite l'icône une première fois avec la connexion. Après cela, elle marche en mode avion. Sur iPhone, installe l'application **avant** de t'entraîner : elle ne partage pas sa progression avec l'onglet Safari.
+
+## Ajouter une variante
+
+Dans `src/data/repertoire.json`, ajoute un bloc à la fin de la liste, avec une virgule après le bloc précédent :
+
+```json
+{"id":"sic-nouvelle","opening":"sicilian","group":"Répertoire principal","name":"Nom de la variante","trigger":"2.b3","takeaway":"L'idée à retenir.","alternative":false,"moves":[
+  ["e4","Commentaire du coup blanc."],
+  ["c5","Commentaire de ton coup."]
+]}
+```
+
+- `id` : unique, et à ne plus changer ensuite, car ta progression y est attachée.
+- `opening` : `sicilian` ou `kings-indian`.
+- `alternative` : `true` si tu joues autre chose que ton répertoire dans une position déjà présente.
+- `moves` : commence par White et finit par un coup noir. Notation anglaise, sans numéro.
+
+Dans `tests/donnees.test.ts`, remplace aussi `29` par le nouveau nombre de variantes. Puis lance `npm test` : il signale un coup illégal, une fin sur un coup blanc ou deux réponses noires différentes dans la même position.
+
+## Licences
+
+Bibliothèques incluses dans l'application : React (MIT), chess.js (BSD-2-Clause), Workbox (MIT). Les pièces sont des dessins originaux.

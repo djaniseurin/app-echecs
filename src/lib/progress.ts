@@ -1,0 +1,104 @@
+import { addDays, type Day } from './dates'
+import type { Line } from './repertoire'
+
+export interface VariantProgress {
+  level: number
+  due: Day
+  firstSeen: Day
+  lastPlayed: Day
+}
+
+export interface Progress {
+  variants: Record<string, VariantProgress>
+  /** Jours où au moins une variante a été terminée, du plus ancien au plus récent. */
+  days: Day[]
+}
+
+export const MAX_LEVEL = 5
+export const MASTERED_LEVEL = 3
+/** Délai en jours avant la révision suivante, selon le niveau atteint. */
+const DELAYS = [1, 1, 3, 7, 14, 30]
+
+export const emptyProgress = (): Progress => ({ variants: {}, days: [] })
+
+export function nextProgress(
+  prev: VariantProgress | undefined,
+  errors: number,
+  today: Day,
+): VariantProgress {
+  const level = prev?.level ?? 0
+  const firstSeen = prev?.firstSeen ?? today
+  const tomorrow = addDays(today, 1)
+
+  if (errors >= 3) {
+    return { level: Math.max(0, level - 1), due: tomorrow, firstSeen, lastPlayed: today }
+  }
+  if (errors > 0) return { level, due: tomorrow, firstSeen, lastPlayed: today }
+
+  // Sans faute mais avant la date prévue : ni le niveau ni la date ne bougent.
+  if (prev && prev.due > today) return { ...prev, lastPlayed: today }
+
+  const up = Math.min(MAX_LEVEL, level + 1)
+  return { level: up, due: addDays(today, DELAYS[up]), firstSeen, lastPlayed: today }
+}
+
+export function recordResult(progress: Progress, id: string, errors: number, today: Day): Progress {
+  return {
+    variants: { ...progress.variants, [id]: nextProgress(progress.variants[id], errors, today) },
+    days: progress.days.includes(today) ? progress.days : [...progress.days, today].sort(),
+  }
+}
+
+export interface ReviewItem {
+  line: Line
+  isNew: boolean
+}
+
+/** Variantes dues, puis au plus une nouvelle par jour. Jamais les alternatives. */
+export function reviewQueue(all: Line[], progress: Progress, today: Day): ReviewItem[] {
+  const main = all.filter((l) => !l.alternative)
+  const queue = main
+    .filter((l) => progress.variants[l.id] && progress.variants[l.id].due <= today)
+    .map((line) => ({ line, isNew: false }))
+  const alreadyStartedToday = main.some((l) => progress.variants[l.id]?.firstSeen === today)
+  const fresh = main.find((l) => !progress.variants[l.id])
+  if (fresh && !alreadyStartedToday) queue.push({ line: fresh, isNew: true })
+  return queue
+}
+
+export function masteredCount(ls: Line[], progress: Progress): { mastered: number; total: number } {
+  const main = ls.filter((l) => !l.alternative)
+  const mastered = main.filter((l) => (progress.variants[l.id]?.level ?? 0) >= MASTERED_LEVEL)
+  return { mastered: mastered.length, total: main.length }
+}
+
+/** La série reste affichée tant que la journée en cours n'est pas finie. */
+export function streak(days: Day[], today: Day): number {
+  const set = new Set(days)
+  let day = set.has(today) ? today : addDays(today, -1)
+  let count = 0
+  while (set.has(day)) {
+    count++
+    day = addDays(day, -1)
+  }
+  return count
+}
+
+/** Tirage au hasard : plus le niveau est bas, plus la variante a de chances de sortir. */
+export function pickSurprise(
+  ls: Line[],
+  progress: Progress,
+  previousId?: string,
+  random: () => number = Math.random,
+): Line {
+  const main = ls.filter((l) => !l.alternative)
+  const others = main.filter((l) => l.id !== previousId)
+  const pool = others.length ? others : main
+  const weight = (l: Line) => MAX_LEVEL + 1 - (progress.variants[l.id]?.level ?? 0)
+  let r = random() * pool.reduce((sum, l) => sum + weight(l), 0)
+  for (const l of pool) {
+    r -= weight(l)
+    if (r < 0) return l
+  }
+  return pool[pool.length - 1]
+}

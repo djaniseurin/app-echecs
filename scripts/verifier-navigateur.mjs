@@ -1,0 +1,335 @@
+// Vérifie la version de production (dossier dist) dans un vrai Chrome, au toucher, en 360 × 740.
+// Le serveur est arrêté après la première visite : tout le reste se passe sans connexion.
+// Captures d'écran facultatives : CAPTURES=/un/dossier npm run test:navigateur
+import assert from 'node:assert/strict'
+import { mkdirSync, readFileSync } from 'node:fs'
+import { createServer } from 'node:http'
+import { extname, join } from 'node:path'
+import { chromium } from 'playwright-core'
+
+const BASE = '/app-echecs/'
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' }
+const data = JSON.parse(readFileSync('src/data/repertoire.json', 'utf8'))
+const shots = process.env.CAPTURES
+if (shots) mkdirSync(shots, { recursive: true })
+
+// Comme GitHub Pages : l'application est dans un sous-dossier, le reste du site répond 404.
+const server = createServer((req, res) => {
+  const path = new URL(req.url, 'http://x').pathname
+  try {
+    if (!path.startsWith(BASE) || path.includes('..')) throw new Error()
+    const file = path === BASE ? 'index.html' : path.slice(BASE.length)
+    const body = readFileSync(join('dist', file))
+    res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' }).end(body)
+  } catch {
+    res.writeHead(404).end()
+  }
+})
+await new Promise((r) => server.listen(0, '127.0.0.1', r))
+const url = `http://127.0.0.1:${server.address().port}${BASE}`
+
+const browser = await chromium.launch({ channel: 'chrome' })
+const context = await browser.newContext({
+  viewport: { width: 360, height: 740 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'fr-FR', colorScheme: 'light',
+})
+context.setDefaultTimeout(6000)
+const page = await context.newPage()
+const problems = []
+const foreign = []
+page.on('console', (m) => ['error', 'warning'].includes(m.type()) && problems.push(m.text()))
+page.on('pageerror', (e) => problems.push(String(e)))
+context.on('request', (r) => {
+  if (!r.url().startsWith(url) && !/^(data|blob):/.test(r.url())) foreign.push(r.url())
+})
+
+let passed = 0
+async function check(name, run) {
+  try {
+    await run()
+    passed++
+    console.log(`  ✓ ${name}`)
+  } catch (error) {
+    console.error(`  ✗ ${name}`)
+    if (shots) await page.screenshot({ path: join(shots, 'echec.png') })
+    console.error('Console :', problems)
+    await browser.close()
+    server.close()
+    throw error
+  }
+}
+const shot = async (name) => {
+  if (!shots) return
+  await page.waitForTimeout(350)
+  await page.screenshot({ path: join(shots, `${name}.png`) })
+}
+
+const sq = (s) => page.locator(`[data-square="${s}"]`)
+const myTurn = () => page.locator('.board.interactive').waitFor()
+const name = (s) => sq(s).getAttribute('aria-label')
+const button = (text) => page.getByRole('button', { name: text, exact: true })
+
+// Cases de départ et d'arrivée recalculées avec chess.js, indépendamment de l'application.
+const { Chess } = await import('chess.js')
+const squares = (id) => {
+  const chess = new Chess()
+  return data.find((v) => v.id === id).moves.map(([san]) => {
+    const { from, to } = chess.move(san)
+    return [from, to]
+  })
+}
+const tapMove = async ([from, to]) => {
+  await myTurn()
+  await sq(from).tap()
+  await sq(to).tap()
+}
+async function dragMove([from, to]) {
+  await myTurn()
+  const a = await sq(from).boundingBox()
+  const b = await sq(to).boundingBox()
+  const cdp = await context.newCDPSession(page)
+  const at = (k) => [{ x: a.x + 22 + (b.x - a.x) * k, y: a.y + 22 + (b.y - a.y) * k }]
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(0) })
+  for (const k of [0.2, 0.5, 0.8, 1]) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(k) })
+  await shot('glisser')
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+}
+async function layoutOk() {
+  const bad = await page.evaluate(() => {
+    const out = []
+    const width = document.documentElement.scrollWidth
+    if (width > innerWidth) out.push(`défilement horizontal : ${width}`)
+    for (const el of document.querySelectorAll('button, a, .segments label, .switch')) {
+      const { width: w, height: h } = el.getBoundingClientRect()
+      if (w && (w < 44 || h < 44)) out.push(`${el.className || el.textContent} ${w}×${h}`)
+    }
+    return out
+  })
+  assert.deepEqual(bad, [])
+}
+
+console.log('\nVersion de production, Chrome, 360 × 740, écran tactile')
+
+await check("s'installe et garde l'application en mémoire", async () => {
+  await page.goto(url)
+  await page.evaluate(() => caches.open('pawnfish-precache-autre-site'))
+  const scope = await page.evaluate(async () => (await navigator.serviceWorker.ready).scope)
+  assert.equal(scope, url)
+  const cdp = await context.newCDPSession(page)
+  const { errors, url: manifest } = await cdp.send('Page.getAppManifest')
+  assert.ok(manifest.endsWith('.webmanifest'))
+  assert.deepEqual(errors, [])
+  const { installabilityErrors } = await cdp.send('Page.getInstallabilityErrors')
+  // Chrome refuse l'installation dans la fenêtre privée utilisée par ce test : seule réserve admise.
+  assert.deepEqual(installabilityErrors.filter((e) => e.errorId !== 'in-incognito'), [])
+})
+
+await new Promise((r) => {
+  server.close(r)
+  server.closeAllConnections()
+})
+await context.setOffline(true)
+console.log('  — serveur arrêté et connexion coupée —')
+
+await check("s'ouvre sans connexion", async () => {
+  await assert.rejects(fetch(url))
+  await page.reload()
+  await page.getByRole('heading', { name: 'Mes ouvertures' }).waitFor()
+  await layoutOk()
+  await shot('accueil')
+})
+
+const dragon = squares('sic-dra')
+await check('« Réviser aujourd’hui » présente la nouvelle variante, coup par coup', async () => {
+  await page.getByRole('button', { name: /Réviser aujourd'hui/ }).tap()
+  await page.getByText('Nouvelle variante').waitFor()
+  for (let i = 0; i < 5; i++) await button('Coup suivant').tap()
+  await page.getByText("L'Open Sicilian.").waitFor()
+  await layoutOk()
+  await shot('apprendre')
+  await button('Coup précédent').tap()
+  await page.getByText('Empêche e5 et prépare ...Nf6.').waitFor()
+  await page.locator('.moves button').last().tap()
+  await page.getByText('À retenir').waitFor()
+  await shot('apprendre-fin')
+})
+
+await check('une variante complète se joue au toucher', async () => {
+  await button("M'entraîner").tap()
+  await myTurn()
+  await page.waitForTimeout(450)
+  await sq('c7').tap()
+  assert.match(await name('c5'), /vide, coup possible/)
+  await layoutOk()
+  await shot('entrainer')
+  await sq('c5').tap()
+  assert.equal(await name('c5'), 'c5, pion noir')
+  const t0 = Date.now()
+  await myTurn()
+  const wait = Date.now() - t0
+  assert.ok(wait > 600 && wait < 1800, `White a répondu en ${wait} ms`)
+
+  // Deux erreurs sur ...d6 : la pièce revient, puis la pièce à jouer est montrée.
+  await tapMove(['g8', 'h6'])
+  await page.getByText("...Nh6 n'est pas le coup. Essaie encore.").waitFor()
+  assert.equal(await name('g8'), 'g8, Knight noir')
+  assert.equal(await name('h6'), 'h6, vide')
+  assert.equal(await page.locator('.hint-from').count(), 0)
+  await tapMove(['h7', 'h5'])
+  assert.match(await name('d7'), /indice/)
+  await shot('erreur')
+  await tapMove(dragon[3])
+
+  // Toucher l'écran pendant l'attente fait jouer White tout de suite.
+  const t1 = Date.now()
+  await page.locator('.panel').tap()
+  await myTurn()
+  assert.ok(Date.now() - t1 < 500)
+
+  await dragMove(dragon[5])
+  await tapMove(dragon[7])
+
+  // ...a6 existe dans les données (Najdorf) : pas une erreur.
+  await tapMove(['a7', 'a6'])
+  await page.getByText('Ce coup mène à la Najdorf Variation. Ton répertoire joue ...g6.').waitFor()
+  await shot('najdorf')
+
+  await button('Indice').tap()
+  assert.match(await name('g7'), /indice/)
+  assert.equal(await page.locator('.hint-to').count(), 0)
+  await button('Montrer la case').tap()
+  assert.match(await name('g6'), /indice/)
+  await shot('indice')
+  for (let i = 9; i < dragon.length; i += 2) await tapMove(dragon[i])
+})
+
+await check('seuls les coups ratés sont rejoués, puis le résultat est juste', async () => {
+  await page.getByText('Coups à reprendre').waitFor()
+  await shot('reprise')
+  await tapMove(dragon[3])
+  await page.locator('.panel').tap()
+  await tapMove(dragon[9])
+  await page.getByText('À retenir').waitFor()
+  await page.getByText('3 erreurs.').waitFor()
+  await page.getByText(/Niveau 0\. À revoir demain/).waitFor()
+  await layoutOk()
+  await shot('resultat')
+  await button('Terminer').tap()
+  await page.getByText('Tout est fait. Reviens demain.').waitFor()
+  await page.getByText("1 jour d'affilée").waitFor()
+})
+
+await check("la progression survit à la fermeture de l'application", async () => {
+  await page.reload()
+  await page.getByText("1 jour d'affilée").waitFor()
+  await page.getByRole('link', { name: /Sicilian Defense/ }).tap()
+  await page.getByText('Niveau 0. À revoir demain').waitFor()
+  assert.equal(await page.locator('.variant').count(), data.filter((v) => v.opening === 'sicilian').length)
+  await layoutOk()
+  await shot('liste')
+})
+
+await check('la variante surprise cache son nom jusqu’à la fin', async () => {
+  await button('Variante surprise').tap()
+  const main = data.filter((v) => v.opening === 'sicilian' && !v.alternative)
+  const lines = main.map((v) => ({ v, moves: squares(v.id) }))
+  let ply = 1
+  const label = (n) => (n % 2 ? `${Math.ceil(n / 2)}.` : '')
+  let candidates = lines
+  for (;;) {
+    await myTurn()
+    const text = await page.locator('body').innerText()
+    const header = await page.locator('.header').innerText()
+    for (const v of main) assert.ok(!text.includes(v.name) && !header.includes(v.trigger), `nom visible : ${v.name}`)
+    const white = await page.locator('.white-move b').innerText()
+    candidates = candidates.filter(({ v }) => label(ply) + v.moves[ply - 1]?.[0] === white)
+    assert.ok(candidates.length, `coup inconnu : ${white}`)
+    if (ply === 5) await shot('surprise')
+    await tapMove(candidates[0].moves[ply])
+    ply += 2
+    const over = candidates.find(({ moves }) => moves.length === ply - 1)
+    if (over && candidates.length === 1) {
+      await page.locator('.panel').tap()
+      await page.getByRole('heading', { name: over.v.name }).waitFor()
+      await page.getByText('Sans faute.').waitFor()
+      // La Dragon a déjà été jouée plus haut : sans faute avant sa date, elle reste au niveau 0.
+      await page.getByText(over.v.id === 'sic-dra' ? 'tu restes au niveau 0. À revoir demain.' : 'Niveau 0 → 1. À revoir demain.').waitFor()
+      break
+    }
+    await page.locator('.panel').tap()
+  }
+  await shot('surprise-fin')
+  await button('Terminer').tap()
+})
+
+await check('export, effacement puis import redonnent la même progression', async () => {
+  await page.getByRole('button', { name: 'Retour' }).tap()
+  await page.getByRole('link', { name: 'Réglages' }).tap()
+  await layoutOk()
+  await shot('reglages')
+  const stored = () => page.evaluate(() => new Promise((done) => {
+    const open = indexedDB.open('ouvertures-echecs-entrainement')
+    open.onsuccess = () => {
+      const get = open.result.transaction('donnees').objectStore('donnees').get('progression')
+      get.onsuccess = () => { open.result.close(); done(get.result) }
+    }
+  }))
+  const before = await stored()
+  assert.equal(Object.keys(before.variants).length >= 1, true)
+  // Le partage système n'existe pas dans ce test : on passe par le téléchargement.
+  await page.evaluate(() => { navigator.canShare = () => false })
+  const [download] = await Promise.all([page.waitForEvent('download'), button('Exporter ma progression').tap()])
+  const file = await download.path()
+  await button('Effacer ma progression').tap()
+  await shot('confirmation')
+  await button('Annuler').tap()
+  assert.deepEqual(await stored(), before)
+  await button('Effacer ma progression').tap()
+  await button('Effacer').tap()
+  await page.getByText('Progression effacée.').waitFor()
+  assert.deepEqual(await stored(), { variants: {}, days: [] })
+  await page.locator('input[type=file]').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{}') })
+  await page.getByText('Ce fichier ne vient pas de cette application.').waitFor()
+  await page.locator('input[type=file]').setInputFiles({ name: 'p.json', mimeType: 'application/json', buffer: readFileSync(file) })
+  await button('Importer').tap()
+  await page.getByText('Progression importée.').waitFor()
+  assert.deepEqual(await stored(), before)
+})
+
+await check('le thème sombre s’applique et reste après redémarrage', async () => {
+  await page.getByRole('radio', { name: 'Sombre' }).tap()
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark')
+  await page.waitForTimeout(200)
+  await page.reload()
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark')
+  await page.getByRole('button', { name: 'Retour' }).tap()
+  await shot('accueil-sombre')
+  await page.getByRole('link', { name: /King's Indian Defense/ }).tap()
+  await shot('liste-sombre')
+  await page.getByRole('link', { name: "M'entraîner sur Basic setup" }).tap()
+  await myTurn()
+  await shot('entrainer-sombre')
+})
+
+await check('toutes les variantes s’ouvrent en mode Apprendre sans débordement', async () => {
+  for (const v of data) {
+    await page.evaluate((id) => { location.hash = `/apprendre/${id}` }, v.id)
+    await page.getByRole('heading', { name: v.name, exact: true }).waitFor()
+    await page.locator('.moves button').last().tap()
+    await page.getByText(v.takeaway).waitFor()
+    await layoutOk()
+  }
+})
+
+await check("le cache d'un autre site de la même origine est intact", async () => {
+  const names = await page.evaluate(() => caches.keys())
+  assert.ok(names.includes('pawnfish-precache-autre-site'))
+  assert.ok(names.filter((n) => !n.startsWith('pawnfish')).every((n) => n.startsWith('ouvertures-echecs-entrainement')))
+})
+
+await check('aucune erreur dans la console, aucune requête vers un autre site', async () => {
+  assert.deepEqual(problems, [])
+  assert.deepEqual(foreign, [])
+})
+
+await browser.close()
+console.log(`\n${passed} vérifications réussies\n`)

@@ -1,0 +1,159 @@
+import { useEffect, useRef, useState } from 'react'
+import { Header, plural } from '../components/ui'
+import { exportProgress, importProgress } from '../lib/backup'
+import { toDay } from '../lib/dates'
+import { emptyProgress, type Progress } from '../lib/progress'
+import { changeProgress, changeSettings, getState, useStore, type Settings as SettingsData } from '../lib/store'
+
+const THEMES: [SettingsData['theme'], string][] = [
+  ['auto', 'Automatique'],
+  ['light', 'Clair'],
+  ['dark', 'Sombre'],
+]
+
+async function saveFile(text: string, name: string) {
+  const file = new File([text], name, { type: 'application/json' })
+  // Sur téléphone, la feuille de partage permet de choisir où ranger le fichier.
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file] })
+      return
+    } catch (error) {
+      if ((error as Error).name === 'AbortError') return
+    }
+  }
+  const url = URL.createObjectURL(file)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = name
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 60_000)
+}
+
+type Question = { title: string; text: string; confirm: string; action: () => Promise<void> }
+
+export function Settings() {
+  const { settings, progress } = useStore()
+  const [message, setMessage] = useState<{ text: string; bad?: boolean }>()
+  const [question, setQuestion] = useState<Question>()
+  const [persisted, setPersisted] = useState<boolean>()
+  const dialog = useRef<HTMLDialogElement>(null)
+  const input = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    navigator.storage?.persisted?.().then(setPersisted, () => {})
+  }, [])
+  useEffect(() => {
+    if (question) dialog.current?.showModal()
+  }, [question])
+
+  const count = (p: Progress) => plural(Object.keys(p.variants).length, 'variante travaillée', 'variantes travaillées')
+  const report = (ok: string) =>
+    setMessage(getState().saveFailed ? { text: "L'enregistrement a échoué sur ce téléphone.", bad: true } : { text: ok })
+
+  async function readFile(file: File) {
+    setMessage(undefined)
+    try {
+      const imported = importProgress(await file.text())
+      setQuestion({
+        title: 'Importer cette progression ?',
+        text: `Le fichier contient ${count(imported)}. Il remplacera ta progression actuelle (${count(progress)}).`,
+        confirm: 'Importer',
+        action: async () => {
+          await changeProgress(() => imported)
+          report('Progression importée.')
+        },
+      })
+    } catch (error) {
+      setMessage({ text: (error as Error).message, bad: true })
+    }
+  }
+
+  return (
+    <div className="page">
+      <Header title="Réglages" parent="/" />
+      <main className="settings">
+        <fieldset>
+          <legend>Thème</legend>
+          <div className="segments">
+            {THEMES.map(([value, label]) => (
+              <label key={value}>
+                <input type="radio" name="theme" checked={settings.theme === value} onChange={() => changeSettings({ theme: value })} />
+                <span>{label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <label className="switch">
+          <span>Son</span>
+          <input type="checkbox" role="switch" checked={settings.sound} onChange={(e) => changeSettings({ sound: e.target.checked })} />
+        </label>
+
+        <section>
+          <h2>Ma progression</h2>
+          <p className="note">
+            Elle reste sur ce téléphone. Exporte-la de temps en temps pour en garder une copie.
+            {persisted === false && " Le navigateur n'a pas garanti de la conserver si la mémoire est pleine."}
+          </p>
+          <button
+            type="button"
+            className="button"
+            onClick={() => saveFile(exportProgress(progress), `ouvertures-echecs-${toDay()}.json`)}
+          >
+            Exporter ma progression
+          </button>
+          <button type="button" className="button" onClick={() => input.current?.click()}>Importer un fichier</button>
+          <input
+            ref={input}
+            type="file"
+            accept=".json,application/json"
+            hidden
+            onChange={(e) => {
+              const file = e.target.files?.[0]
+              e.target.value = ''
+              if (file) void readFile(file)
+            }}
+          />
+          <button
+            type="button"
+            className="button danger"
+            onClick={() => {
+              setMessage(undefined)
+              setQuestion({
+                title: 'Effacer ta progression ?',
+                text: `Tes niveaux, tes dates et tes jours d'affilée seront perdus (${count(progress)}). Seul un fichier exporté permet de les retrouver.`,
+                confirm: 'Effacer',
+                action: async () => {
+                  await changeProgress(emptyProgress)
+                  report('Progression effacée.')
+                },
+              })
+            }}
+          >
+            Effacer ma progression
+          </button>
+          <p role="status" className={message?.bad ? 'notice wrong' : 'status'}>{message?.text}</p>
+        </section>
+      </main>
+
+      <dialog ref={dialog} onClose={() => setQuestion(undefined)} aria-labelledby="question">
+        <h2 id="question">{question?.title}</h2>
+        <p>{question?.text}</p>
+        <div className="row">
+          <button type="button" className="button" onClick={() => dialog.current?.close()}>Annuler</button>
+          <button
+            type="button"
+            className="button primary"
+            onClick={() => {
+              void question?.action()
+              dialog.current?.close()
+            }}
+          >
+            {question?.confirm}
+          </button>
+        </div>
+      </dialog>
+    </div>
+  )
+}
