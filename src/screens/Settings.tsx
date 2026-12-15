@@ -47,7 +47,8 @@ export function Settings() {
     if (question) dialog.current?.showModal()
   }, [question])
 
-  const count = (p: Progress) => plural(Object.keys(p.variants).length, 'variante travaillée', 'variantes travaillées')
+  const count = (p: Progress) =>
+    `${plural(Object.keys(p.variants).length, 'variante')} et ${plural(Object.keys(p.puzzles).length, 'exercice')}`
   const report = (ok: string) =>
     setMessage(getState().saveFailed ? { text: "L'enregistrement a échoué sur ce téléphone.", bad: true } : { text: ok })
 
@@ -122,7 +123,7 @@ export function Settings() {
               setMessage(undefined)
               setQuestion({
                 title: 'Effacer ta progression ?',
-                text: `Tes niveaux, tes dates et tes jours d'affilée seront perdus (${count(progress)}). Seul un fichier exporté permet de les retrouver.`,
+                text: `Tes niveaux, tes dates, tes exercices et tes jours d'affilée seront perdus (${count(progress)}). Seul un fichier exporté permet de les retrouver.`,
                 confirm: 'Effacer',
                 action: async () => {
                   await changeProgress(emptyProgress)

@@ -10,6 +10,7 @@ import { chromium } from 'playwright-core'
 const BASE = '/app-echecs/'
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' }
 const data = JSON.parse(readFileSync('src/data/repertoire.json', 'utf8'))
+const puzzles = JSON.parse(readFileSync('src/data/puzzles.json', 'utf8'))
 const shots = process.env.CAPTURES
 if (shots) mkdirSync(shots, { recursive: true })
 
@@ -286,13 +287,80 @@ await check('export, effacement puis import redonnent la même progression', asy
   await button('Effacer ma progression').tap()
   await button('Effacer').tap()
   await page.getByText('Progression effacée.').waitFor()
-  assert.deepEqual(await stored(), { variants: {}, days: [] })
+  assert.deepEqual(await stored(), { variants: {}, puzzles: {}, days: [] })
   await page.locator('input[type=file]').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{}') })
   await page.getByText('Ce fichier ne vient pas de cette application.').waitFor()
   await page.locator('input[type=file]').setInputFiles({ name: 'p.json', mimeType: 'application/json', buffer: readFileSync(file) })
   await button('Importer').tap()
   await page.getByText('Progression importée.').waitFor()
   assert.deepEqual(await stored(), before)
+})
+
+await check('tactique : erreur, indice et réussite au toucher, des deux côtés de l’échiquier', async () => {
+  // Progression enregistrée par la première version publiée, sans exercices : rien ne doit se perdre.
+  await page.evaluate(() => new Promise((done) => {
+    const open = indexedDB.open('ouvertures-echecs-entrainement')
+    open.onsuccess = () => {
+      const tx = open.result.transaction('donnees', 'readwrite')
+      const store = tx.objectStore('donnees')
+      const get = store.get('progression')
+      get.onsuccess = () => { const { puzzles: _, ...old } = get.result; store.put(old, 'progression') }
+      tx.oncomplete = () => { open.result.close(); done() }
+    }
+  }))
+  await page.reload()
+  await page.getByRole('button', { name: 'Retour' }).tap()
+  await page.getByText("1 jour d'affilée").waitFor()
+  await page.getByRole('link', { name: 'Tactique' }).tap()
+  await page.getByText('/ 1000 exercices réussis').waitFor()
+  await layoutOk()
+  await shot('tactique')
+  await page.getByRole('button', { name: /S'exercer/ }).tap()
+
+  const sides = new Set()
+  let solved = 0
+  for (let i = 0; i < 12; i++) {
+    const { moves, fen } = puzzles[i]
+    const me = fen.split(' ')[1] === 'w' ? 'b' : 'w'
+    const chess = new Chess(fen)
+    const uci = moves.split(' ')
+    for (let k = 0; k < uci.length; k++) {
+      const move = [uci[k].slice(0, 2), uci[k].slice(2, 4)]
+      if (k % 2) {
+        await myTurn()
+        assert.equal(await page.locator('[data-square]').last().getAttribute('data-square'), me === 'w' ? 'h1' : 'a8')
+        if (i === 0 && k === 1) {
+          const wrong = chess.moves({ verbose: true }).find((m) => m.from !== move[0] && !m.san.endsWith('#'))
+          await tapMove([wrong.from, wrong.to])
+          await page.getByText("n'est pas le coup").waitFor()
+          await shot('tactique-erreur')
+          await page.waitForTimeout(450)
+          await button('Indice').tap()
+          assert.match(await name(move[0]), /indice/)
+        }
+        if (!sides.has(me)) {
+          await layoutOk()
+          await shot(`tactique-${me}`)
+        }
+        await tapMove(move)
+      }
+      chess.move({ from: move[0], to: move[1], promotion: 'q' })
+    }
+    sides.add(me)
+    await page.getByText(i === 0 ? "Terminé, avec de l'aide." : 'Réussi.').waitFor()
+    if (i) solved++
+    if (i < 2) await shot(`tactique-fin-${i}`)
+    if (sides.size === 2 && i > 1) break
+    await button('Suivant').tap()
+  }
+  assert.equal(sides.size, 2)
+  await button('Arrêter').tap()
+  await page.getByText(`${solved} / 1000 exercices réussis`).waitFor()
+  await page.getByRole('link', { name: /Fourchette/ }).tap()
+  await page.getByRole('heading', { name: 'Fourchette' }).waitFor()
+  await page.getByRole('button', { name: 'Retour' }).tap()
+  await page.getByRole('link', { name: 'Ouvertures' }).tap()
+  await page.getByRole('link', { name: 'Réglages' }).tap()
 })
 
 await check('le thème sombre s’applique et reste après redémarrage', async () => {

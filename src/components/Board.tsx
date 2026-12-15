@@ -2,12 +2,13 @@ import { Chess, type Square } from 'chess.js'
 import { useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
 import { Piece, isBlackPiece, pieceName, type PieceCode } from './Piece'
 
-// Vue côté noir : la rangée 1 en haut, la colonne h à gauche.
-const FILES = 'hgfedcba'
-export const SQUARES = Array.from({ length: 64 }, (_, i) => `${FILES[i % 8]}${Math.floor(i / 8) + 1}`)
-const column = (sq: string) => FILES.indexOf(sq[0])
-const row = (sq: string) => Number(sq[1]) - 1
-const isDark = (sq: string) => (column(sq) + row(sq)) % 2 === 0
+type Side = 'w' | 'b'
+
+/** Cases dans l'ordre d'affichage. Côté noir : la rangée 1 en haut, la colonne h à gauche. */
+const FROM_BLACK = Array.from({ length: 64 }, (_, i) => `${'hgfedcba'[i % 8]}${Math.floor(i / 8) + 1}`)
+const VIEW: Record<Side, string[]> = { b: FROM_BLACK, w: [...FROM_BLACK].reverse() }
+const fileOf = (sq: string) => 'abcdefgh'.indexOf(sq[0])
+const isDark = (sq: string) => (fileOf(sq) + Number(sq[1])) % 2 === 1
 
 export function parseFen(fen: string): Record<string, PieceCode> {
   const pieces: Record<string, PieceCode> = {}
@@ -27,11 +28,18 @@ interface Move {
 }
 
 /** Décalage de départ d'une pièce qui glisse vers sa case, en nombre de cases. */
-const slide = ({ from, to }: Move) =>
-  ({ '--dx': column(from) - column(to), '--dy': row(from) - row(to) }) as CSSProperties
+const slide = ({ from, to }: Move, side: Side) => {
+  const sign = side === 'w' ? 1 : -1
+  return {
+    '--dx': sign * (fileOf(from) - fileOf(to)),
+    '--dy': sign * (Number(to[1]) - Number(from[1])),
+  } as CSSProperties
+}
 
 interface Props {
   fen: string
+  /** Camp du joueur, affiché en bas. */
+  side?: Side
   lastMove?: Move
   animate?: boolean
   interactive?: boolean
@@ -42,11 +50,13 @@ interface Props {
   onMove?: (from: string, to: string) => void
 }
 
-export function Board({ fen, lastMove, animate = true, interactive = false, hintFrom, hintTo, rejected, onMove }: Props) {
+export function Board({ fen, side = 'b', lastMove, animate = true, interactive = false, hintFrom, hintTo, rejected, onMove }: Props) {
+  const squares = VIEW[side]
   const pieces = useMemo(() => parseFen(fen), [fen])
+  const isMine = (code: PieceCode | undefined) => !!code && isBlackPiece(code) === (side === 'b')
   const [selection, setSelection] = useState<{ fen: string; square: string } | null>(null)
   const [over, setOver] = useState<string | null>(null)
-  const [focused, setFocused] = useState('e7')
+  const [focused, setFocused] = useState(side === 'b' ? 'e7' : 'e2')
   const [dropped, setDropped] = useState('')
   const grid = useRef<HTMLDivElement>(null)
   const drag = useRef<{ square: string; id: number; x: number; y: number; el: SVGElement; moving: boolean } | null>(null)
@@ -74,7 +84,7 @@ export function Board({ fen, lastMove, animate = true, interactive = false, hint
     if (selected && targets.has(square)) {
       select(null)
       onMove?.(selected, square)
-    } else if (isBlackPiece(pieces[square]) && square !== selected) select(square)
+    } else if (isMine(pieces[square]) && square !== selected) select(square)
     else select(null)
   }
 
@@ -82,7 +92,7 @@ export function Board({ fen, lastMove, animate = true, interactive = false, hint
     const box = grid.current!.getBoundingClientRect()
     const c = Math.floor(((x - box.left) / box.width) * 8)
     const r = Math.floor(((y - box.top) / box.height) * 8)
-    return c >= 0 && c < 8 && r >= 0 && r < 8 ? SQUARES[r * 8 + c] : null
+    return c >= 0 && c < 8 && r >= 0 && r < 8 ? squares[r * 8 + c] : null
   }
 
   function onPointerDown(e: PointerEvent) {
@@ -91,7 +101,7 @@ export function Board({ fen, lastMove, animate = true, interactive = false, hint
     const cell = (e.target as Element).closest<HTMLElement>('[data-square]')
     const square = cell?.dataset.square
     const el = cell?.querySelector<SVGElement>('.piece')
-    if (!square || !el || !isBlackPiece(pieces[square])) return
+    if (!square || !el || !isMine(pieces[square])) return
     drag.current = { square, id: e.pointerId, x: e.clientX, y: e.clientY, el, moving: false }
   }
 
@@ -133,9 +143,9 @@ export function Board({ fen, lastMove, animate = true, interactive = false, hint
     const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -8, ArrowDown: 8 }[e.key]
     if (!step) return
     e.preventDefault()
-    const i = SQUARES.indexOf(focused)
+    const i = squares.indexOf(focused)
     if (Math.abs(step) === 1 && Math.floor((i + step) / 8) !== Math.floor(i / 8)) return
-    const next = SQUARES[i + step]
+    const next = squares[i + step]
     if (!next) return
     setFocused(next)
     grid.current!.querySelector<HTMLElement>(`[data-square="${next}"]`)?.focus()
@@ -157,14 +167,14 @@ export function Board({ fen, lastMove, animate = true, interactive = false, hint
       ref={grid}
       className={`board ${interactive ? 'interactive' : ''}`}
       role="group"
-      aria-label="Échiquier vu côté noir"
+      aria-label={`Échiquier vu côté ${side === 'b' ? 'noir' : 'blanc'}`}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={(e) => endDrag(e, false)}
       onPointerCancel={(e) => endDrag(e, true)}
       onKeyDown={onKeyDown}
     >
-      {SQUARES.map((sq, i) => {
+      {squares.map((sq, i) => {
         const code = pieces[sq]
         const move = sliding.get(sq)
         const isRejected = rejected?.from === sq
@@ -202,7 +212,7 @@ export function Board({ fen, lastMove, animate = true, interactive = false, hint
                 key={isRejected ? `r${rejected.n}` : move ? fen : code}
                 code={code}
                 className={isRejected ? 'return' : move ? 'slide' : ''}
-                style={isRejected ? slide({ from: rejected.to, to: rejected.from }) : move && slide(move)}
+                style={isRejected ? slide({ from: rejected.to, to: rejected.from }, side) : move && slide(move, side)}
               />
             )}
           </button>
@@ -216,7 +226,7 @@ export function MiniBoard({ fen }: { fen: string }) {
   const pieces = parseFen(fen)
   return (
     <div className="mini-board" aria-hidden="true">
-      {SQUARES.map((sq) => (
+      {FROM_BLACK.map((sq) => (
         <span key={sq} className={isDark(sq) ? 'dark' : 'light'}>
           {pieces[sq] && <Piece code={pieces[sq]} />}
         </span>

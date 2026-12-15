@@ -2,11 +2,11 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { chromium } from 'playwright-core'
 
-const { knight } = JSON.parse(readFileSync('src/data/pieces.json', 'utf8'))
+const { knight } = JSON.parse(readFileSync('src/data/pieces.json', 'utf8')).white
 const svg = (scale, radius) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
 <rect width="100" height="100" rx="${radius}" fill="#2d3187"/>
-<g transform="translate(50 50) scale(${scale}) translate(-51 -51)" fill="#fff" stroke="#20214a" stroke-width="4" stroke-linejoin="round">
-${knight.replace('class="e"', 'fill="#20214a" stroke="none"')}
+<g transform="translate(50 50) scale(${scale}) translate(-50 -51)">
+${knight.replace('class="fill"', 'fill="#fff"').replace('class="ink"', 'fill="#15172b"')}
 </g></svg>`
 
 writeFileSync('public/icone.svg', svg(0.86, 22))

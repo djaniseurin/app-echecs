@@ -8,9 +8,16 @@ export interface VariantProgress {
   lastPlayed: Day
 }
 
+export interface PuzzleProgress {
+  /** Réussi au moins une fois sans erreur ni indice. */
+  solved: boolean
+  last: Day
+}
+
 export interface Progress {
   variants: Record<string, VariantProgress>
-  /** Jours où au moins une variante a été terminée, du plus ancien au plus récent. */
+  puzzles: Record<string, PuzzleProgress>
+  /** Jours où au moins une variante ou un exercice a été terminé, du plus ancien au plus récent. */
   days: Day[]
 }
 
@@ -19,7 +26,7 @@ export const MASTERED_LEVEL = 3
 /** Délai en jours avant la révision suivante, selon le niveau atteint. */
 const DELAYS = [1, 1, 3, 7, 14, 30]
 
-export const emptyProgress = (): Progress => ({ variants: {}, days: [] })
+export const emptyProgress = (): Progress => ({ variants: {}, puzzles: {}, days: [] })
 
 export function nextProgress(
   prev: VariantProgress | undefined,
@@ -44,10 +51,22 @@ export function nextProgress(
 
 export function recordResult(progress: Progress, id: string, errors: number, today: Day): Progress {
   return {
+    ...progress,
     variants: { ...progress.variants, [id]: nextProgress(progress.variants[id], errors, today) },
-    days: progress.days.includes(today) ? progress.days : [...progress.days, today].sort(),
+    days: withDay(progress.days, today),
   }
 }
+
+export function recordPuzzle(progress: Progress, id: string, clean: boolean, today: Day): Progress {
+  const solved = clean || (progress.puzzles[id]?.solved ?? false)
+  return {
+    ...progress,
+    puzzles: { ...progress.puzzles, [id]: { solved, last: today } },
+    days: withDay(progress.days, today),
+  }
+}
+
+const withDay = (days: Day[], today: Day) => (days.includes(today) ? days : [...days, today].sort())
 
 export interface ReviewItem {
   line: Line

@@ -1,6 +1,6 @@
 # Mes ouvertures
 
-Application d'entraînement aux ouvertures d'échecs avec les noirs. Elle fonctionne sans connexion et garde la progression sur le téléphone.
+Application d'entraînement aux ouvertures d'échecs avec les noirs, avec 1 000 exercices de tactique. Elle fonctionne sans connexion et garde la progression sur le téléphone.
 
 ## Commandes
 
@@ -61,4 +61,8 @@ Dans `tests/donnees.test.ts`, remplace aussi `29` par le nouveau nombre de varia
 
 ## Licences
 
-Bibliothèques incluses dans l'application : React (MIT), chess.js (BSD-2-Clause), Workbox (MIT). Les pièces sont des dessins originaux.
+Bibliothèques incluses dans l'application : React (MIT), chess.js (BSD-2-Clause), Workbox (MIT). 
+
+**Pièces** : police Chess Merida d'Armando Hernandez Marroquin (1998, publiée en « freeware »), dans la version [Chess Merida Unicode](https://github.com/xeyownt/chess_merida_unicode) de Michaël Peeters (Unlicense). Les contours de cette version ont été convertis en SVG dans `src/data/pieces.json`. La version de Lichess, sous GPL, n'est pas utilisée.
+
+**Exercices** : 1 000 puzzles de la [base de Lichess](https://database.lichess.org/#puzzles), placée dans le domaine public (CC0). `scripts/choisir-puzzles.mjs` refait la sélection.

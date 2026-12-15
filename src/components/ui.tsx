@@ -8,6 +8,8 @@ const ICONS = {
   prev: 'M15 5l-7 7 7 7',
   next: 'M9 5l7 7-7 7',
   first: 'M18 5l-7 7 7 7M6 5v14',
+  book: 'M12 6.5C10 5 7 4.5 4 4.5v13c3 0 6 .5 8 2 2-1.5 5-2 8-2v-13c-3 0-6 .5-8 2zM12 6.5v13',
+  bolt: 'M13 3L5 14h6l-1 7 8-11h-6z',
   settings: 'M4 7h9M19 7h1M4 17h1M11 17h9M16 4.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5zM8 14.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z',
 }
 
@@ -35,6 +37,31 @@ export function Link({ to, className, children, label }: {
     >
       {children}
     </a>
+  )
+}
+
+export function Tabs({ current }: { current: 'openings' | 'tactics' }) {
+  const tabs = [
+    { id: 'openings', to: '/', icon: 'book', label: 'Ouvertures' },
+    { id: 'tactics', to: '/tactique', icon: 'bolt', label: 'Tactique' },
+  ] as const
+  return (
+    <nav className="tabs" aria-label="Sections">
+      {tabs.map((t) => (
+        <a
+          key={t.id}
+          href={`#${t.to}`}
+          aria-current={t.id === current ? 'page' : undefined}
+          onClick={(e) => {
+            e.preventDefault()
+            navigate(t.to, { replace: true })
+          }}
+        >
+          <Icon name={t.icon} />
+          {t.label}
+        </a>
+      ))}
+    </nav>
   )
 }
 

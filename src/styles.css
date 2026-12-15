@@ -11,9 +11,9 @@
   --on-accent: #ffffff;
   --accent-soft: #fbe6ee;
   --soft: #e9e9fa;
-  --sq-light: #e9e9fa;
-  --sq-dark: #8e95dc;
-  --sq-last: rgb(45 49 135 / 0.3);
+  --sq-light: #f4f8fd;
+  --sq-dark: #6d9bd0;
+  --sq-last: rgb(0 200 225 / 0.45);
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
@@ -28,8 +28,8 @@
   --on-accent: #2a0715;
   --accent-soft: #47203a;
   --soft: #2b2e5c;
-  --sq-light: #cfd1f0;
-  --sq-dark: #7a81cd;
+  --sq-light: #dfe8f4;
+  --sq-dark: #5b88bd;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) { color-scheme: dark; --bg: #14152e; }
@@ -131,6 +131,22 @@ h1, h2, h3 { line-height: 1.2; text-wrap: balance; }
 .mini-board { flex: none; width: 128px; height: 128px; display: grid; grid-template-columns: repeat(8, 1fr); border-radius: 8px; overflow: hidden; }
 .mini-board span { width: 16px; height: 16px; }
 
+.with-tabs { padding-bottom: env(safe-area-inset-bottom); }
+.tabs { display: flex; margin: 8px -16px 0; border-top: 1px solid var(--line); }
+.tabs a { flex: 1; display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 56px; font-size: 0.8125rem; font-weight: 600; color: var(--muted); }
+.tabs [aria-current] { color: var(--brand); }
+.tabs [aria-current] .icon { fill: var(--soft); }
+
+/* Tactique ------------------------------------------------------------ */
+.total { margin-bottom: 12px; color: var(--muted); }
+.total strong { font-size: 1.5rem; color: var(--brand); }
+.themes { border-radius: 18px; background: var(--surface); border: 1px solid var(--line); }
+.themes li + li { border-top: 1px solid var(--line); }
+.themes a { display: grid; gap: 6px; padding: 12px 14px; }
+.theme-name { display: flex; justify-content: space-between; }
+.theme-name span, .theme-text { font-size: 0.875rem; color: var(--muted); }
+.source { margin-top: 16px; font-size: 0.8125rem; }
+
 /* Liste -------------------------------------------------------------- */
 .group + .group { margin-top: 28px; }
 .group h2 { font-size: 1.0625rem; color: var(--brand); margin-bottom: 4px; }
@@ -183,14 +199,9 @@ h1, h2, h3 { line-height: 1.2; text-wrap: balance; }
 .coord.rank { top: 3px; left: 3px; }
 .coord.file { bottom: 3px; right: 3px; }
 
-.piece { display: block; width: 100%; height: 100%; stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; pointer-events: none; position: relative; }
-.piece.white { fill: #fff; stroke: #20214a; }
-.piece.black { fill: #20214a; stroke: #0d0e26; }
-.piece .c { fill: none; stroke-width: 5; }
-.piece .e { fill: #20214a; stroke: none; }
-/* Traits intérieurs clairs sur les pièces noires, sinon ils seraient invisibles. */
-.piece.black .c { stroke: #dcdcf8; }
-.piece.black .e { fill: #dcdcf8; }
+.piece { display: block; width: 100%; height: 100%; pointer-events: none; position: relative; }
+.piece .fill { fill: #fff; }
+.piece .ink { fill: #15172b; }
 .square:has(.dragged) { z-index: 2; }
 .square:has(.slide), .square:has(.return) { z-index: 1; }
 .piece.slide { animation: slide 0.22s ease-out; }

@@ -1,5 +1,5 @@
 import { MiniBoard } from '../components/Board'
-import { Icon, Link, plural } from '../components/ui'
+import { Icon, Link, Tabs, plural } from '../components/ui'
 import { addDays } from '../lib/dates'
 import { masteredCount, reviewQueue, streak } from '../lib/progress'
 import { OPENINGS, getLine, lines, linesOf, type Opening } from '../lib/repertoire'
@@ -70,7 +70,7 @@ export function Home() {
           )
         })}
       </main>
-      <footer className="actions">
+      <footer className="actions with-tabs">
         <button
           type="button"
           className="button primary big"
@@ -84,6 +84,7 @@ export function Home() {
               : `${plural(queue.length, 'variante')}${hasNew ? (queue.length > 1 ? ', dont une nouvelle' : ' à découvrir') : ' à revoir'}`}
           </small>
         </button>
+        <Tabs current="openings" />
       </footer>
     </div>
   )

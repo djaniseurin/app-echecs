@@ -1,8 +1,9 @@
 import { isDay } from './dates'
-import { MAX_LEVEL, type Progress, type VariantProgress } from './progress'
+import { MAX_LEVEL, type Progress, type PuzzleProgress, type VariantProgress } from './progress'
 
 const APP = 'ouvertures-echecs'
-const VERSION = 1
+// Version 1 : avant l'onglet Tactique, donc sans exercices. Toujours importable.
+const VERSION = 2
 
 export function exportProgress(progress: Progress, now: Date = new Date()): string {
   return JSON.stringify(
@@ -26,13 +27,14 @@ export function importProgress(text: string): Progress {
   if (!isObject(data) || data.app !== APP) {
     throw new Error("Ce fichier ne vient pas de cette application.")
   }
-  if (data.version !== VERSION) {
+  if (data.version !== 1 && data.version !== VERSION) {
     throw new Error("Ce fichier vient d'une autre version de l'application.")
   }
   const damaged = new Error('Ce fichier est abîmé : la progression est illisible.')
   if (!isObject(data.progress)) throw damaged
   const { variants, days } = data.progress
-  if (!isObject(variants) || !Array.isArray(days) || !days.every(isDay)) throw damaged
+  const puzzles = data.version === 1 ? {} : data.progress.puzzles
+  if (!isObject(variants) || !isObject(puzzles) || !Array.isArray(days) || !days.every(isDay)) throw damaged
 
   const entries = Object.entries(variants).map(([id, v]): [string, VariantProgress] => {
     if (
@@ -51,5 +53,13 @@ export function importProgress(text: string): Progress {
       { level: v.level as number, due: v.due, firstSeen: v.firstSeen, lastPlayed: v.lastPlayed },
     ]
   })
-  return { variants: Object.fromEntries(entries), days: [...new Set(days)].sort() }
+  const puzzleEntries = Object.entries(puzzles).map(([id, v]): [string, PuzzleProgress] => {
+    if (!isObject(v) || typeof v.solved !== 'boolean' || !isDay(v.last)) throw damaged
+    return [id, { solved: v.solved, last: v.last }]
+  })
+  return {
+    variants: Object.fromEntries(entries),
+    puzzles: Object.fromEntries(puzzleEntries),
+    days: [...new Set(days)].sort(),
+  }
 }

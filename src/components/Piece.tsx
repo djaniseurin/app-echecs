@@ -29,9 +29,9 @@ export function Piece({ code, className = '', style }: {
     <svg
       viewBox="0 0 100 100"
       aria-hidden="true"
-      className={`piece ${isBlackPiece(code) ? 'black' : 'white'} ${className}`}
+      className={`piece ${className}`}
       style={style}
-      dangerouslySetInnerHTML={{ __html: shapes[KIND[code.toLowerCase() as Kind]] }}
+      dangerouslySetInnerHTML={{ __html: shapes[isBlackPiece(code) ? 'black' : 'white'][KIND[code.toLowerCase() as Kind]] }}
     />
   )
 }

@@ -49,7 +49,7 @@ export async function load() {
       db.read<Settings>('reglages'),
     ])
     set({
-      progress: progress ?? emptyProgress(),
+      progress: complete(progress),
       settings: { ...DEFAULT_SETTINGS, ...settings },
     })
   } catch {
@@ -59,10 +59,13 @@ export async function load() {
   navigator.storage?.persist?.().catch(() => {})
 }
 
+/** Une progression enregistrée avant l'onglet Tactique n'a pas encore d'exercices. */
+const complete = (p?: Progress): Progress => ({ ...emptyProgress(), ...p })
+
 export async function changeProgress(change: (p: Progress) => Progress) {
   set({ progress: change(state.progress) })
   try {
-    set({ progress: await db.update('progression', emptyProgress(), change), saveFailed: false })
+    set({ progress: await db.update<Progress>('progression', emptyProgress(), (p) => change(complete(p))), saveFailed: false })
   } catch {
     set({ saveFailed: true })
   }
