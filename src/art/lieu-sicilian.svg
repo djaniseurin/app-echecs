@@ -1,0 +1,85 @@
+<symbol id="lieu-sicilian" viewBox="0 0 400 340" preserveAspectRatio="xMidYMax slice">
+<title>Sicilian Defense : île volcanique au coucher du soleil</title>
+<defs>
+<linearGradient id="s-ciel" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#8c2a66"/>
+<stop offset="0.45" stop-color="#ec5f72"/>
+<stop offset="1" stop-color="#ffc58a"/>
+</linearGradient>
+<linearGradient id="s-mer" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#e2607a"/>
+<stop offset="1" stop-color="#7a2560"/>
+</linearGradient>
+</defs>
+<rect x="0" y="0" width="400" height="340" fill="url(#s-ciel)"/>
+<circle cx="292" cy="168" r="64" fill="#ffd79a" opacity="0.35"/>
+<circle cx="292" cy="168" r="44" fill="#ffe7b0"/>
+<path d="M0 72 C40 60 70 76 110 68 C130 64 140 74 124 80 C90 88 40 84 0 88Z" fill="#f58a83" opacity="0.65"/>
+<path d="M250 46 C290 36 330 50 400 40 V56 C350 62 300 60 262 58 C246 56 240 50 250 46Z" fill="#c94a74" opacity="0.7"/>
+<path d="M206 208 C240 196 262 190 290 194 C330 198 360 186 400 190 V214 H200Z" fill="#c5507a"/>
+<path d="M148 78 C138 60 158 52 150 36 C144 22 166 12 182 20 C200 8 222 22 212 38 C228 46 214 62 196 58 C190 68 178 66 170 80Z" fill="#ffb7a0" opacity="0.9"/>
+<path d="M170 80 C178 66 190 68 196 58 C214 62 228 46 212 38 C206 50 190 48 182 56 C172 56 164 66 160 79Z" fill="#e8808a"/>
+<path d="M-20 226 C52 196 104 128 138 78 L178 78 C206 124 248 190 322 226Z" fill="#7d2c5e"/>
+<path d="M160 78 H178 C206 124 248 190 322 226 H196 C206 180 182 128 160 78Z" fill="#571d48"/>
+<path d="M138 78 C104 128 52 196 -20 226 H6 C70 192 116 130 146 78Z" fill="#a5436f"/>
+<path d="M136 80 C146 86 170 86 180 80 L176 72 C166 77 150 77 140 72Z" fill="#ffd25e"/>
+<path d="M152 84 C148 106 164 116 156 138 C150 156 168 166 162 188 L174 188 C180 164 162 154 168 138 C176 118 160 106 166 84Z" fill="#ff9a3d"/>
+<path d="M157 84 C154 104 168 116 161 138 C156 154 170 166 166 182 C170 164 160 154 164 138 C170 118 160 104 162 84Z" fill="#ffe07a"/>
+<rect x="0" y="214" width="400" height="126" fill="url(#s-mer)"/>
+<rect x="236" y="228" width="112" height="4" fill="#ffd79a" rx="2"/>
+<rect x="250" y="238" width="84" height="4" fill="#ffd79a" rx="2"/>
+<rect x="262" y="249" width="60" height="4" fill="#ffd79a" rx="2"/>
+<rect x="274" y="260" width="36" height="4" fill="#ffd79a" rx="2"/>
+<path d="M-10 250 C40 220 120 214 196 232 C216 238 226 246 220 252 H-10Z" fill="#5d2049"/>
+<rect x="34" y="212" width="16.12" height="24" fill="#ffeeda"/>
+<rect x="50.120000000000005" y="212" width="9.88" height="24" fill="#e79a86"/>
+<path d="M31 212 L47 201.92 L63 212Z" fill="#c2405a"/>
+<rect x="39.2" y="219.2" width="4.16" height="6.720000000000001" fill="#7a2a52" rx="1"/>
+<rect x="66" y="206" width="13.64" height="30" fill="#ffeeda"/>
+<rect x="79.64" y="206" width="8.36" height="30" fill="#e79a86"/>
+<path d="M66 206 a11 11 0 0 1 22 0Z" fill="#d94f62"/>
+<path d="M79.64 206 V195.44 a11 11 0 0 1 8.36 10.559999999999999Z" fill="#a83153"/>
+<rect x="70.4" y="215" width="3.52" height="8.4" fill="#7a2a52" rx="1"/>
+<rect x="94" y="214" width="17.36" height="22" fill="#ffeeda"/>
+<rect x="111.36" y="214" width="10.64" height="22" fill="#e79a86"/>
+<path d="M91 214 L108 204.76 L125 214Z" fill="#c2405a"/>
+<rect x="99.6" y="220.6" width="4.48" height="6.16" fill="#7a2a52" rx="1"/>
+<rect x="128" y="208" width="12.4" height="28" fill="#ffeeda"/>
+<rect x="140.4" y="208" width="7.6" height="28" fill="#e79a86"/>
+<path d="M128 208 a10 10 0 0 1 20 0Z" fill="#d94f62"/>
+<path d="M140.4 208 V198.4 a10 10 0 0 1 7.6 9.6Z" fill="#a83153"/>
+<rect x="132" y="216.4" width="3.2" height="7.840000000000001" fill="#7a2a52" rx="1"/>
+<rect x="152" y="220" width="14.879999999999999" height="18" fill="#ffeeda"/>
+<rect x="166.88" y="220" width="9.120000000000001" height="18" fill="#e79a86"/>
+<path d="M149 220 L164 212.44 L179 220Z" fill="#c2405a"/>
+<rect x="156.8" y="225.4" width="3.84" height="5.040000000000001" fill="#7a2a52" rx="1"/>
+<g transform="translate(330 246)">
+<path d="M-2 0 V-40 C18 -30 24 -12 22 0Z" fill="#fff1dc"/>
+<path d="M-6 -2 V-32 C-18 -20 -20 -10 -20 -2Z" fill="#ffcf9f"/>
+<path d="M-26 3 H28 C24 14 16 17 0 17 C-14 17 -22 13 -26 3Z" fill="#5d2049"/>
+</g>
+<path d="M-10 296 C60 262 130 276 200 284 C280 292 340 276 410 288 V350 H-10Z" fill="#3d1238"/>
+<path d="M-10 296 C60 262 130 276 200 284 C280 292 340 276 410 288 V294 C340 283 280 298 200 291 C130 283 60 270 -10 304Z" fill="#7a2f58"/>
+<g transform="translate(38 300) scale(1.05)">
+<ellipse cx="0" cy="-16" rx="11" ry="18" fill="#3f6b3a" transform="rotate(0 0 -16)"/>
+<ellipse cx="-13" cy="-38" rx="10" ry="15" fill="#4d7f43" transform="rotate(-28 -13 -38)"/>
+<ellipse cx="12" cy="-40" rx="10" ry="16" fill="#3f6b3a" transform="rotate(24 12 -40)"/>
+<ellipse cx="-4" cy="-60" rx="8" ry="13" fill="#5f8f4a" transform="rotate(-6 -4 -60)"/>
+<circle cx="-21" cy="-51" r="3.6" fill="#ff6f83"/>
+<circle cx="-12" cy="-54" r="3.4" fill="#ff8f8a"/>
+<circle cx="20" cy="-55" r="3.6" fill="#ff6f83"/>
+<circle cx="-6" cy="-74" r="3.6" fill="#ff8f8a"/>
+<circle cx="3" cy="-71" r="3" fill="#ff6f83"/>
+</g>
+<g transform="translate(366 302) scale(0.86)">
+<ellipse cx="0" cy="-16" rx="11" ry="18" fill="#3f6b3a" transform="rotate(0 0 -16)"/>
+<ellipse cx="-13" cy="-38" rx="10" ry="15" fill="#4d7f43" transform="rotate(-28 -13 -38)"/>
+<ellipse cx="12" cy="-40" rx="10" ry="16" fill="#3f6b3a" transform="rotate(24 12 -40)"/>
+<ellipse cx="-4" cy="-60" rx="8" ry="13" fill="#5f8f4a" transform="rotate(-6 -4 -60)"/>
+<circle cx="-21" cy="-51" r="3.6" fill="#ff6f83"/>
+<circle cx="-12" cy="-54" r="3.4" fill="#ff8f8a"/>
+<circle cx="20" cy="-55" r="3.6" fill="#ff6f83"/>
+<circle cx="-6" cy="-74" r="3.6" fill="#ff8f8a"/>
+<circle cx="3" cy="-71" r="3" fill="#ff6f83"/>
+</g>
+</symbol>

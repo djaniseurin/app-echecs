@@ -2,10 +2,14 @@ import { useSyncExternalStore } from 'react'
 import * as db from './db'
 import { toDay } from './dates'
 import { emptyProgress, recordResult, type Progress, type VariantProgress } from './progress'
+import { withStage } from './stage'
 
 export interface Settings {
   theme: 'auto' | 'light' | 'dark'
   sound: boolean
+  vibrate: boolean
+  /** Vrai une fois l'écran de premier lancement passé. */
+  onboarded: boolean
 }
 
 interface State {
@@ -18,7 +22,7 @@ interface State {
   applyUpdate?: () => void
 }
 
-const DEFAULT_SETTINGS: Settings = { theme: 'auto', sound: true }
+const DEFAULT_SETTINGS: Settings = { theme: 'auto', sound: true, vibrate: true, onboarded: false }
 
 let state: State = {
   ready: false,
@@ -59,8 +63,8 @@ export async function load() {
   navigator.storage?.persist?.().catch(() => {})
 }
 
-/** Une progression enregistrée avant l'onglet Tactique n'a pas encore d'exercices. */
-const complete = (p?: Progress): Progress => ({ ...emptyProgress(), ...p })
+/** Les anciennes progressions n'ont ni exercices ni stade : on les complète. */
+const complete = (p?: Partial<Progress>): Progress => withStage({ ...emptyProgress(), ...p })
 
 export async function changeProgress(change: (p: Progress) => Progress) {
   set({ progress: change(state.progress) })
@@ -84,8 +88,9 @@ export async function changeSettings(patch: Partial<Settings>) {
 export function saveResult(id: string, errors: number) {
   const today = toDay()
   const before: VariantProgress | undefined = state.progress.variants[id]
-  void changeProgress((p) => recordResult(p, id, errors, today))
-  return { before, after: state.progress.variants[id], today }
+  const stageBefore = state.progress.stage
+  void changeProgress((p) => withStage(recordResult(p, id, errors, today)))
+  return { before, after: state.progress.variants[id], today, stageBefore, stageAfter: state.progress.stage }
 }
 
 export const setUpdate = (applyUpdate: () => void) => set({ applyUpdate })

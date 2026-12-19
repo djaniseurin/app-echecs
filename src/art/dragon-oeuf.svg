@@ -1,0 +1,15 @@
+<symbol id="dragon-oeuf" viewBox="0 0 200 200">
+<title>Najdorf, œuf</title>
+<rect x="52" y="167" width="96" height="21" rx="9" fill="#e2d5ba" class="ln"/>
+<rect x="62" y="152" width="76" height="16" rx="8" fill="#e2d5ba" class="ln"/>
+<path d="M100 34 C128 34 149 80 149 112 C149 140 128 157 100 157 C72 157 51 140 51 112 C51 80 72 34 100 34 Z" fill="#f1e7d2" class="ln"/>
+<path d="M128 56 C141 73 149 93 149 112 C149 140 128 157 100 157 C90 157 81 155 74 151 C112 153 138 132 138 100 C138 84 134 69 128 56 Z" fill="#e2d5ba"/>
+<ellipse cx="82" cy="72" rx="10" ry="7.5" fill="#a9d27a" transform="rotate(-30 82 72)"/>
+<ellipse cx="116" cy="88" rx="13" ry="9.5" fill="#a9d27a" transform="rotate(14 116 88)"/>
+<ellipse cx="72" cy="112" rx="9" ry="12" fill="#a9d27a" transform="rotate(12 72 112)"/>
+<ellipse cx="104" cy="128" rx="12" ry="8.5" fill="#a9d27a"/>
+<ellipse cx="135" cy="118" rx="6" ry="9" fill="#93c063" transform="rotate(10 135 118)"/>
+<ellipse cx="102" cy="52" rx="5.5" ry="4" fill="#a9d27a"/>
+<path d="M70 66 C74 56 80 49 87 45" fill="none" stroke="#fffaf0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M100 34 C128 34 149 80 149 112 C149 140 128 157 100 157 C72 157 51 140 51 112 C51 80 72 34 100 34 Z" fill="none" class="ln"/>
+</symbol>

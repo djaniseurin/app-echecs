@@ -1,7 +1,9 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
 import { OPENINGS, getLine, type Line, type Opening } from './lib/repertoire'
 import { goBack, navigate, useRoute } from './lib/router'
+import { SPRITE } from './lib/art'
 import { useStore } from './lib/store'
+import { Onboarding } from './screens/Onboarding'
 import { Home } from './screens/Home'
 import { Learn } from './screens/Learn'
 import { OpeningPage } from './screens/OpeningPage'
@@ -15,9 +17,19 @@ const Tactics = lazy(() => import('./screens/Tactics'))
 const isOpening = (value: string | undefined): value is Opening => !!value && Object.hasOwn(OPENINGS, value)
 
 export function App() {
-  const { ready, settings, saveFailed } = useStore()
+  const { ready, settings, saveFailed, progress } = useStore()
   useTheme(settings.theme)
-  if (!ready) return null
+  const fresh = !Object.keys(progress.variants).length && !Object.keys(progress.puzzles).length
+  return (
+    <>
+      <svg className="sprite" aria-hidden="true" dangerouslySetInnerHTML={{ __html: SPRITE }} />
+      {ready && <Content showIntro={!settings.onboarded && fresh} saveFailed={saveFailed} />}
+    </>
+  )
+}
+
+function Content({ showIntro, saveFailed }: { showIntro: boolean; saveFailed: boolean }) {
+  if (showIntro) return <Onboarding />
   return (
     <>
       {saveFailed && (
@@ -31,9 +43,12 @@ export function App() {
 }
 
 function Screen() {
-  const [page, arg] = useRoute()
+  const [page, arg, third] = useRoute()
   const line = arg ? getLine(arg) : undefined
-  if (page === 'ouverture' && isOpening(arg)) return <OpeningPage key={arg} opening={arg} />
+  if (page === 'ouverture' && isOpening(arg)) {
+    const selected = third ? getLine(third) : undefined
+    return <OpeningPage key={arg} opening={arg} selected={selected?.opening === arg ? selected : undefined} />
+  }
   if (page === 'surprise' && isOpening(arg)) return <Surprise key={arg} opening={arg} />
   if (page === 'tactique') {
     return (

@@ -47,10 +47,12 @@ interface Props {
   hintTo?: string
   /** Mauvais coup à montrer puis à annuler. `n` change à chaque essai. */
   rejected?: Move & { n: number; kind: 'wrong' | 'other' }
+  /** Case d'arrivée d'un bon coup : éclat vert. */
+  good?: string
   onMove?: (from: string, to: string) => void
 }
 
-export function Board({ fen, side = 'b', lastMove, animate = true, interactive = false, hintFrom, hintTo, rejected, onMove }: Props) {
+export function Board({ fen, side = 'b', lastMove, animate = true, interactive = false, hintFrom, hintTo, rejected, good, onMove }: Props) {
   const squares = VIEW[side]
   const pieces = useMemo(() => parseFen(fen), [fen])
   const isMine = (code: PieceCode | undefined) => !!code && isBlackPiece(code) === (side === 'b')
@@ -117,7 +119,8 @@ export function Board({ fen, side = 'b', lastMove, animate = true, interactive =
       d.el.classList.add('dragged')
       select(d.square)
     }
-    d.el.style.transform = `translate(${dx}px, ${dy}px) scale(1.35)`
+    // La pièce tenue grossit et monte au-dessus du doigt, pour rester visible.
+    d.el.style.transform = `translate(${dx}px, ${dy - 36}px) scale(1.35)`
     setOver(squareAt(e.clientX, e.clientY))
   }
 
@@ -186,6 +189,7 @@ export function Board({ fen, side = 'b', lastMove, animate = true, interactive =
         if (sq === hintTo) classes.push('hint-to')
         if (targets.has(sq)) classes.push(code ? 'capture' : 'target')
         if (rejected?.to === sq) classes.push('rejected', rejected.kind)
+        if (sq === good) classes.push('bien')
         const label = [
           sq,
           code ? pieceName(code) : 'vide',
@@ -205,8 +209,8 @@ export function Board({ fen, side = 'b', lastMove, animate = true, interactive =
             tabIndex={sq === focused ? 0 : -1}
             onClick={() => tap(sq)}
           >
-            {i % 8 === 0 && <span className="coord rank" aria-hidden="true">{sq[1]}</span>}
-            {i >= 56 && <span className="coord file" aria-hidden="true">{sq[0]}</span>}
+            {i % 8 === 0 && <em className="rank" aria-hidden="true">{sq[1]}</em>}
+            {i >= 56 && <em className="file" aria-hidden="true">{sq[0]}</em>}
             {code && (
               <Piece
                 key={isRejected ? `r${rejected.n}` : move ? fen : code}
@@ -222,14 +226,17 @@ export function Board({ fen, side = 'b', lastMove, animate = true, interactive =
   )
 }
 
-export function MiniBoard({ fen }: { fen: string }) {
+export function MiniBoard({ fen, lastMove }: { fen: string; lastMove?: Move }) {
   const pieces = parseFen(fen)
   return (
-    <div className="mini-board" aria-hidden="true">
+    <div className="board mini" aria-hidden="true">
       {FROM_BLACK.map((sq) => (
-        <span key={sq} className={isDark(sq) ? 'dark' : 'light'}>
+        <i
+          key={sq}
+          className={`square ${isDark(sq) ? 'dark' : 'light'} ${lastMove && (sq === lastMove.from || sq === lastMove.to) ? 'last' : ''}`}
+        >
           {pieces[sq] && <Piece code={pieces[sq]} />}
-        </span>
+        </i>
       ))}
     </div>
   )

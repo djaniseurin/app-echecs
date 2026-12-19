@@ -1,0 +1,103 @@
+{
+  "sicilian": {
+    "zones": [
+      {
+        "height": 584,
+        "background": "#54194a",
+        "color": null,
+        "bord": null,
+        "viewBox": "0 0 360 584",
+        "decor": "<path d=\"M330 -10C300 60 350 110 318 190C296 250 340 300 326 584\" fill=\"none\" stroke=\"#ff9a3d\" stroke-width=\"13\" stroke-linecap=\"round\"/>\n<path d=\"M330 -10C300 60 350 110 318 190C296 250 340 300 326 584\" fill=\"none\" stroke=\"#ffe07a\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n<path d=\"M-10 210L40 168L86 214L70 250L-10 262Z\" fill=\"#6d2a5c\"/>\n<path d=\"M-10 470L30 430L70 462L54 500L-10 512Z\" fill=\"#6d2a5c\"/>",
+        "title": "À apprendre en premier",
+        "subtitle": "Les pentes du volcan"
+      },
+      {
+        "height": 950,
+        "background": "#e07a5f",
+        "color": "#3a0d1c",
+        "bord": "<path d=\"M0 30 C60 4 120 6 180 16 C240 26 300 22 360 6 V30Z\" fill=\"#e07a5f\"/>",
+        "viewBox": "0 0 360 950",
+        "decor": "<path d=\"M-10 230 C80 214 190 248 370 226\" fill=\"none\" stroke=\"#b9503f\" stroke-width=\"4\" stroke-dasharray=\"2 11\" stroke-linecap=\"round\" opacity=\"0.7\"/>\n<path d=\"M-10 243 C80 227 190 261 370 239\" fill=\"none\" stroke=\"#b9503f\" stroke-width=\"4\" stroke-dasharray=\"2 11\" stroke-linecap=\"round\" opacity=\"0.7\"/>\n<path d=\"M-10 256 C80 240 190 274 370 252\" fill=\"none\" stroke=\"#b9503f\" stroke-width=\"4\" stroke-dasharray=\"2 11\" stroke-linecap=\"round\" opacity=\"0.7\"/>\n<path d=\"M-10 520 C80 504 190 538 370 516\" fill=\"none\" stroke=\"#b9503f\" stroke-width=\"4\" stroke-dasharray=\"2 11\" stroke-linecap=\"round\" opacity=\"0.7\"/>\n<path d=\"M-10 533 C80 517 190 551 370 529\" fill=\"none\" stroke=\"#b9503f\" stroke-width=\"4\" stroke-dasharray=\"2 11\" stroke-linecap=\"round\" opacity=\"0.7\"/>\n<path d=\"M-10 546 C80 530 190 564 370 542\" fill=\"none\" stroke=\"#b9503f\" stroke-width=\"4\" stroke-dasharray=\"2 11\" stroke-linecap=\"round\" opacity=\"0.7\"/>\n<path d=\"M-10 770 C80 754 190 788 370 766\" fill=\"none\" stroke=\"#b9503f\" stroke-width=\"4\" stroke-dasharray=\"2 11\" stroke-linecap=\"round\" opacity=\"0.7\"/>\n<path d=\"M-10 783 C80 767 190 801 370 779\" fill=\"none\" stroke=\"#b9503f\" stroke-width=\"4\" stroke-dasharray=\"2 11\" stroke-linecap=\"round\" opacity=\"0.7\"/>\n<path d=\"M-10 796 C80 780 190 814 370 792\" fill=\"none\" stroke=\"#b9503f\" stroke-width=\"4\" stroke-dasharray=\"2 11\" stroke-linecap=\"round\" opacity=\"0.7\"/>\n<g transform=\"translate(276 178) scale(1.5)\">\n<path d=\"M0 0V-24H17V0Z\" fill=\"#ffeeda\"/>\n<path d=\"M17 0V-24H28V0Z\" fill=\"#f2b19c\"/>\n<path d=\"M-3 -24L14 -36L31 -24Z\" fill=\"#a83153\"/>\n<path d=\"M5 -16H10V-8H5Z\" fill=\"#7a2a52\"/>\n</g>\n<g transform=\"translate(318 190) scale(1.2)\">\n<path d=\"M0 0V-24H17V0Z\" fill=\"#ffeeda\"/>\n<path d=\"M17 0V-24H28V0Z\" fill=\"#f2b19c\"/>\n<path d=\"M-3 -24L14 -36L31 -24Z\" fill=\"#a83153\"/>\n<path d=\"M5 -16H10V-8H5Z\" fill=\"#7a2a52\"/>\n</g>\n<g transform=\"translate(16 352) scale(1.5)\">\n<path d=\"M0 0V-24H17V0Z\" fill=\"#ffeeda\"/>\n<path d=\"M17 0V-24H28V0Z\" fill=\"#f2b19c\"/>\n<path d=\"M-3 -24L14 -36L31 -24Z\" fill=\"#a83153\"/>\n<path d=\"M5 -16H10V-8H5Z\" fill=\"#7a2a52\"/>\n</g>\n<g transform=\"translate(58 364) scale(1.15)\">\n<path d=\"M0 0V-24H17V0Z\" fill=\"#ffeeda\"/>\n<path d=\"M17 0V-24H28V0Z\" fill=\"#f2b19c\"/>\n<path d=\"M-3 -24L14 -36L31 -24Z\" fill=\"#a83153\"/>\n<path d=\"M5 -16H10V-8H5Z\" fill=\"#7a2a52\"/>\n</g>\n<g transform=\"translate(282 640) scale(1.5)\">\n<path d=\"M0 0V-24H17V0Z\" fill=\"#ffeeda\"/>\n<path d=\"M17 0V-24H28V0Z\" fill=\"#f2b19c\"/>\n<path d=\"M-3 -24L14 -36L31 -24Z\" fill=\"#a83153\"/>\n<path d=\"M5 -16H10V-8H5Z\" fill=\"#7a2a52\"/>\n</g>\n<g transform=\"translate(20 820) scale(1.4)\">\n<path d=\"M0 0V-24H17V0Z\" fill=\"#ffeeda\"/>\n<path d=\"M17 0V-24H28V0Z\" fill=\"#f2b19c\"/>\n<path d=\"M-3 -24L14 -36L31 -24Z\" fill=\"#a83153\"/>\n<path d=\"M5 -16H10V-8H5Z\" fill=\"#7a2a52\"/>\n</g>\n<g transform=\"translate(62 832) scale(1.1)\">\n<path d=\"M0 0V-24H17V0Z\" fill=\"#ffeeda\"/>\n<path d=\"M17 0V-24H28V0Z\" fill=\"#f2b19c\"/>\n<path d=\"M-3 -24L14 -36L31 -24Z\" fill=\"#a83153\"/>\n<path d=\"M5 -16H10V-8H5Z\" fill=\"#7a2a52\"/>\n</g>",
+        "title": "Répertoire principal",
+        "subtitle": "Le village et les vignes"
+      },
+      {
+        "height": 706,
+        "background": "#5a2260",
+        "color": null,
+        "bord": "<path d=\"M0 30 C60 4 120 6 180 16 C240 26 300 22 360 6 V30Z\" fill=\"#5a2260\"/>",
+        "viewBox": "0 0 360 706",
+        "decor": "<path d=\"M230 60h90\" stroke=\"#8f4a86\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n<path d=\"M20 190h70\" stroke=\"#8f4a86\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n<path d=\"M250 310h80\" stroke=\"#8f4a86\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n<path d=\"M26 440h90\" stroke=\"#8f4a86\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n<path d=\"M240 560h70\" stroke=\"#8f4a86\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n<path d=\"M40 620h60\" stroke=\"#8f4a86\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n<g transform=\"translate(310 250) scale(1.2)\">\n<path d=\"M-2 0V-40C18 -30 24 -12 22 0Z\" fill=\"#fff1dc\"/>\n<path d=\"M-6 -2V-32C-18 -20 -20 -10 -20 -2Z\" fill=\"#ffcf9f\"/>\n<path d=\"M-26 3H28C24 14 16 17 0 17C-14 17 -22 13 -26 3Z\" fill=\"#c2405a\"/>\n</g>\n<g transform=\"translate(50 390) scale(1)\">\n<path d=\"M-2 0V-40C18 -30 24 -12 22 0Z\" fill=\"#fff1dc\"/>\n<path d=\"M-6 -2V-32C-18 -20 -20 -10 -20 -2Z\" fill=\"#ffcf9f\"/>\n<path d=\"M-26 3H28C24 14 16 17 0 17C-14 17 -22 13 -26 3Z\" fill=\"#c2405a\"/>\n</g>\n<g transform=\"translate(312 620) scale(1.1)\">\n<path d=\"M-2 0V-40C18 -30 24 -12 22 0Z\" fill=\"#fff1dc\"/>\n<path d=\"M-6 -2V-32C-18 -20 -20 -10 -20 -2Z\" fill=\"#ffcf9f\"/>\n<path d=\"M-26 3H28C24 14 16 17 0 17C-14 17 -22 13 -26 3Z\" fill=\"#c2405a\"/>\n</g>",
+        "title": "Alternatives",
+        "subtitle": "La mer, à explorer quand tu veux"
+      }
+    ],
+    "lefts": [
+      30,
+      66,
+      36,
+      68,
+      32,
+      64,
+      36,
+      68,
+      32,
+      66,
+      34,
+      66,
+      32,
+      66,
+      34,
+      66
+    ]
+  },
+  "kings-indian": {
+    "zones": [
+      {
+        "height": 462,
+        "background": "#232a80",
+        "color": null,
+        "bord": null,
+        "viewBox": "0 0 360 462",
+        "decor": "<path d=\"M0 88H360M0 94H360\" stroke=\"#4249b0\" stroke-width=\"3\"/>\n<circle cx=\"322\" cy=\"214\" r=\"26\" fill=\"#ffd98a\" opacity=\".14\"/>\n<path d=\"M315 205h14l3 8-3 9h-14l-3-9z\" fill=\"#ffd98a\"/>\n<path d=\"M322 205v-12M317 222h10\" stroke=\"#8d92ea\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n<circle cx=\"34\" cy=\"330\" r=\"26\" fill=\"#ffd98a\" opacity=\".14\"/>\n<path d=\"M27 321h14l3 8-3 9h-14l-3-9z\" fill=\"#ffd98a\"/>\n<path d=\"M34 321v-12M29 338h10\" stroke=\"#8d92ea\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n<path d=\"M0 442h360\" stroke=\"#4249b0\" stroke-width=\"14\" stroke-dasharray=\"26 8\"/>",
+        "title": "À apprendre en premier",
+        "subtitle": "La terrasse du palais"
+      },
+      {
+        "height": 828,
+        "background": "#174a5c",
+        "color": null,
+        "bord": "<path d=\"M0 30 C60 4 120 6 180 16 C240 26 300 22 360 6 V30Z\" fill=\"#174a5c\"/>",
+        "viewBox": "0 0 360 828",
+        "decor": "<g transform=\"translate(322 260) scale(1.2)\">\n<path d=\"M0 0C-16 -8 -14 -44 0 -70C14 -44 16 -8 0 0Z\" fill=\"#256b6b\"/>\n<path d=\"M0 0C8 -20 8 -50 0 -70C14 -44 16 -8 0 0Z\" fill=\"#164e55\"/>\n</g>\n<g transform=\"translate(346 276) scale(0.9)\">\n<path d=\"M0 0C-16 -8 -14 -44 0 -70C14 -44 16 -8 0 0Z\" fill=\"#256b6b\"/>\n<path d=\"M0 0C8 -20 8 -50 0 -70C14 -44 16 -8 0 0Z\" fill=\"#164e55\"/>\n</g>\n<g transform=\"translate(30 396) scale(1.2)\">\n<path d=\"M0 0C-16 -8 -14 -44 0 -70C14 -44 16 -8 0 0Z\" fill=\"#256b6b\"/>\n<path d=\"M0 0C8 -20 8 -50 0 -70C14 -44 16 -8 0 0Z\" fill=\"#164e55\"/>\n</g>\n<g transform=\"translate(326 600) scale(1.3)\">\n<path d=\"M0 0C-16 -8 -14 -44 0 -70C14 -44 16 -8 0 0Z\" fill=\"#256b6b\"/>\n<path d=\"M0 0C8 -20 8 -50 0 -70C14 -44 16 -8 0 0Z\" fill=\"#164e55\"/>\n</g>\n<g transform=\"translate(22 690) scale(1.1)\">\n<path d=\"M0 0C-16 -8 -14 -44 0 -70C14 -44 16 -8 0 0Z\" fill=\"#256b6b\"/>\n<path d=\"M0 0C8 -20 8 -50 0 -70C14 -44 16 -8 0 0Z\" fill=\"#164e55\"/>\n</g>\n<g transform=\"translate(52 704) scale(0.8)\">\n<path d=\"M0 0C-16 -8 -14 -44 0 -70C14 -44 16 -8 0 0Z\" fill=\"#256b6b\"/>\n<path d=\"M0 0C8 -20 8 -50 0 -70C14 -44 16 -8 0 0Z\" fill=\"#164e55\"/>\n</g>\n<circle cx=\"38\" cy=\"200\" r=\"26\" fill=\"#ffd98a\" opacity=\".14\"/>\n<path d=\"M31 191h14l3 8-3 9h-14l-3-9z\" fill=\"#ffd98a\"/>\n<path d=\"M38 191v-12M33 208h10\" stroke=\"#8d92ea\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n<circle cx=\"322\" cy=\"430\" r=\"26\" fill=\"#ffd98a\" opacity=\".14\"/>\n<path d=\"M315 421h14l3 8-3 9h-14l-3-9z\" fill=\"#ffd98a\"/>\n<path d=\"M322 421v-12M317 438h10\" stroke=\"#8d92ea\" stroke-width=\"3\" stroke-linecap=\"round\"/>",
+        "title": "Répertoire principal",
+        "subtitle": "Les jardins"
+      },
+      {
+        "height": 584,
+        "background": "#141a58",
+        "color": null,
+        "bord": "<path d=\"M0 30 C60 4 120 6 180 16 C240 26 300 22 360 6 V30Z\" fill=\"#141a58\"/>",
+        "viewBox": "0 0 360 584",
+        "decor": "<path d=\"M220 90h90\" stroke=\"#4a52b8\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n<path d=\"M24 230h80\" stroke=\"#4a52b8\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n<path d=\"M250 360h80\" stroke=\"#4a52b8\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n<path d=\"M40 500h70\" stroke=\"#4a52b8\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n<g transform=\"translate(318 220) scale(1.1)\">\n<ellipse cx=\"0\" cy=\"4\" rx=\"26\" ry=\"6\" fill=\"#2c6b6a\"/>\n<path d=\"M0 2C-22 0-24-10-24-12C-12-12-4-6 0 2Z\" fill=\"#e989b4\"/>\n<path d=\"M0 2C22 0 24-10 24-12C12-12 4-6 0 2Z\" fill=\"#c9659a\"/>\n<path d=\"M0 2C-14-6-12-16-10-20C-4-16 0-8 0 2Z\" fill=\"#f7b3d0\"/>\n<path d=\"M0 2C14-6 12-16 10-20C4-16 0-8 0 2Z\" fill=\"#e989b4\"/>\n<path d=\"M0 2C-8-8-4-20 0-25C4-20 8-8 0 2Z\" fill=\"#ffd3e4\"/>\n</g>\n<g transform=\"translate(44 360) scale(1)\">\n<ellipse cx=\"0\" cy=\"4\" rx=\"26\" ry=\"6\" fill=\"#2c6b6a\"/>\n<path d=\"M0 2C-22 0-24-10-24-12C-12-12-4-6 0 2Z\" fill=\"#e989b4\"/>\n<path d=\"M0 2C22 0 24-10 24-12C12-12 4-6 0 2Z\" fill=\"#c9659a\"/>\n<path d=\"M0 2C-14-6-12-16-10-20C-4-16 0-8 0 2Z\" fill=\"#f7b3d0\"/>\n<path d=\"M0 2C14-6 12-16 10-20C4-16 0-8 0 2Z\" fill=\"#e989b4\"/>\n<path d=\"M0 2C-8-8-4-20 0-25C4-20 8-8 0 2Z\" fill=\"#ffd3e4\"/>\n</g>\n<g transform=\"translate(316 500) scale(1.1)\">\n<ellipse cx=\"0\" cy=\"4\" rx=\"26\" ry=\"6\" fill=\"#2c6b6a\"/>\n<path d=\"M0 2C-22 0-24-10-24-12C-12-12-4-6 0 2Z\" fill=\"#e989b4\"/>\n<path d=\"M0 2C22 0 24-10 24-12C12-12 4-6 0 2Z\" fill=\"#c9659a\"/>\n<path d=\"M0 2C-14-6-12-16-10-20C-4-16 0-8 0 2Z\" fill=\"#f7b3d0\"/>\n<path d=\"M0 2C14-6 12-16 10-20C4-16 0-8 0 2Z\" fill=\"#e989b4\"/>\n<path d=\"M0 2C-8-8-4-20 0-25C4-20 8-8 0 2Z\" fill=\"#ffd3e4\"/>\n</g>",
+        "title": "Alternatives",
+        "subtitle": "Le bassin, à explorer quand tu veux"
+      }
+    ],
+    "lefts": [
+      30,
+      66,
+      36,
+      68,
+      32,
+      64,
+      36,
+      68,
+      32,
+      66,
+      34,
+      66,
+      32
+    ]
+  }
+}

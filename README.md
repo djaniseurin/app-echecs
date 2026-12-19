@@ -66,3 +66,7 @@ Bibliothèques incluses dans l'application : React (MIT), chess.js (BSD-2-Clause
 **Pièces** : police Chess Merida d'Armando Hernandez Marroquin (1998, publiée en « freeware »), dans la version [Chess Merida Unicode](https://github.com/xeyownt/chess_merida_unicode) de Michaël Peeters (Unlicense). Les contours de cette version ont été convertis en SVG dans `src/data/pieces.json`. La version de Lichess, sous GPL, n'est pas utilisée.
 
 **Exercices** : 1 000 puzzles de la [base de Lichess](https://database.lichess.org/#puzzles), placée dans le domaine public (CC0). `scripts/choisir-puzzles.mjs` refait la sélection.
+
+**Polices** : Rozha One (titres) et Hind (texte), via `@fontsource`, sous licence SIL Open Font License 1.1. Elles sont incluses dans l'application, rien n'est chargé depuis Internet. L'OFL autorise l'usage et la redistribution dans une application, y compris commerciale ; elle interdit seulement de vendre les polices seules.
+
+**Dessins** : le dragon Najdorf, les trois lieux et les icônes viennent du kit de design « Mes ouvertures ». `node scripts/extraire-dessins.mjs kit-design-mes-ouvertures.html` les recopie tels quels dans `src/art/`, avec les décors des cartes (`src/art/cartes.json`).

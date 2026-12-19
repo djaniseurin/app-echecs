@@ -17,6 +17,8 @@ export interface PuzzleProgress {
 export interface Progress {
   variants: Record<string, VariantProgress>
   puzzles: Record<string, PuzzleProgress>
+  /** Plus haut stade atteint par le dragon, de 0 (œuf) à 4 (adulte). */
+  stage: number
   /** Jours où au moins une variante ou un exercice a été terminé, du plus ancien au plus récent. */
   days: Day[]
 }
@@ -26,7 +28,7 @@ export const MASTERED_LEVEL = 3
 /** Délai en jours avant la révision suivante, selon le niveau atteint. */
 const DELAYS = [1, 1, 3, 7, 14, 30]
 
-export const emptyProgress = (): Progress => ({ variants: {}, puzzles: {}, days: [] })
+export const emptyProgress = (): Progress => ({ variants: {}, puzzles: {}, days: [], stage: 0 })
 
 export function nextProgress(
   prev: VariantProgress | undefined,

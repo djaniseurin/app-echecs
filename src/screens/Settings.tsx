@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
+import { Dragon, Icon, type IconName } from '../components/art'
 import { Header, plural } from '../components/ui'
 import { exportProgress, importProgress } from '../lib/backup'
 import { toDay } from '../lib/dates'
 import { emptyProgress, type Progress } from '../lib/progress'
+import { STAGES, masteredTotal, ordinal } from '../lib/stage'
 import { changeProgress, changeSettings, getState, useStore, type Settings as SettingsData } from '../lib/store'
 
-const THEMES: [SettingsData['theme'], string][] = [
+const THEMES: [SettingsData['theme'], string, IconName?][] = [
   ['auto', 'Automatique'],
-  ['light', 'Clair'],
-  ['dark', 'Sombre'],
+  ['light', 'Clair', 'sun'],
+  ['dark', 'Sombre', 'moon'],
 ]
 
 async function saveFile(text: string, name: string) {
@@ -71,25 +73,36 @@ export function Settings() {
   }
 
   return (
-    <div className="page">
+    <div className="screen">
       <Header title="Réglages" parent="/" />
       <main className="settings">
-        <fieldset>
-          <legend>Thème</legend>
-          <div className="segments">
-            {THEMES.map(([value, label]) => (
-              <label key={value}>
-                <input type="radio" name="theme" checked={settings.theme === value} onChange={() => changeSettings({ theme: value })} />
-                <span>{label}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <Growth progress={progress} />
+        <section>
+          <fieldset>
+            <legend><h2>Thème</h2></legend>
+            <div className="segments">
+              {THEMES.map(([value, label, icon]) => (
+                <label key={value}>
+                  <input type="radio" name="theme" checked={settings.theme === value} onChange={() => changeSettings({ theme: value })} />
+                  <span>{icon && <Icon name={icon} />}{label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </section>
 
-        <label className="switch">
-          <span>Son</span>
-          <input type="checkbox" role="switch" checked={settings.sound} onChange={(e) => changeSettings({ sound: e.target.checked })} />
-        </label>
+        <section>
+          <label className="switch">
+            <Icon name={settings.sound ? 'sound' : 'mute'} />
+            <span>Son</span>
+            <input type="checkbox" role="switch" checked={settings.sound} onChange={(e) => changeSettings({ sound: e.target.checked })} />
+          </label>
+          <label className="switch">
+            <Icon name="vibrate" />
+            <span>Vibrations</span>
+            <input type="checkbox" role="switch" checked={settings.vibrate} onChange={(e) => changeSettings({ vibrate: e.target.checked })} />
+          </label>
+        </section>
 
         <section>
           <h2>Ma progression</h2>
@@ -99,12 +112,16 @@ export function Settings() {
           </p>
           <button
             type="button"
-            className="button"
+            className="ligne"
             onClick={() => saveFile(exportProgress(progress), `ouvertures-echecs-${toDay()}.json`)}
           >
+            <Icon name="save" />
             Exporter ma progression
           </button>
-          <button type="button" className="button" onClick={() => input.current?.click()}>Importer un fichier</button>
+          <button type="button" className="ligne" onClick={() => input.current?.click()}>
+            <Icon name="restore" />
+            Importer un fichier
+          </button>
           <input
             ref={input}
             type="file"
@@ -118,7 +135,7 @@ export function Settings() {
           />
           <button
             type="button"
-            className="button danger"
+            className="ligne danger"
             onClick={() => {
               setMessage(undefined)
               setQuestion({
@@ -132,9 +149,10 @@ export function Settings() {
               })
             }}
           >
+            <Icon name="trash" />
             Effacer ma progression
           </button>
-          <p role="status" className={message?.bad ? 'notice wrong' : 'status'}>{message?.text}</p>
+          <p role="status" className={message?.bad ? 'status bad' : 'status'}>{message?.text}</p>
         </section>
       </main>
 
@@ -156,5 +174,28 @@ export function Settings() {
         </div>
       </dialog>
     </div>
+  )
+}
+
+/** Le stade du dragon et ce qui manque pour le suivant. */
+function Growth({ progress }: { progress: Progress }) {
+  const stage = progress.stage
+  const mastered = masteredTotal(progress)
+  const next = STAGES[stage + 1]
+  const bar = next ? Math.min(100, (mastered / next.at) * 100) : 100
+  const done = mastered > 1 ? `${mastered} variantes maîtrisées.` : `${mastered} variante maîtrisée.`
+  return (
+    <section className="grandir">
+      <Dragon stage={stage} width={104} />
+      <div>
+        <b>{STAGES[stage].name}</b>
+        <small>
+          {done} {next ? `Il grandira à la ${ordinal(next.at)}.` : 'Il a fini de grandir.'}
+        </small>
+        <span className="bar" aria-hidden="true">
+          <i style={{ width: `${bar}%` }} />
+        </span>
+      </div>
+    </section>
   )
 }

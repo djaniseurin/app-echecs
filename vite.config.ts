@@ -1,6 +1,20 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import { createHash } from 'node:crypto'
+import { readFileSync, readdirSync } from 'node:fs'
+
+// Les dessins du kit portent quelques attributs style="stroke-width:…". On autorise exactement ceux-là,
+// par leur empreinte, plutôt que tous les styles en ligne.
+const artStyles = [
+  ...new Set(
+    readdirSync('src/art')
+      .filter((f) => f.endsWith('.svg'))
+      .flatMap((f) => [...readFileSync(`src/art/${f}`, 'utf8').matchAll(/style="([^"]*)"/g)].map((m) => m[1])),
+  ),
+]
+  .map((v) => `'sha256-${createHash('sha256').update(v).digest('base64')}'`)
+  .join(' ')
 
 /** Interdit au navigateur tout échange avec un autre site, dans la version publiée. */
 const onlyThisSite: Plugin = {
@@ -12,7 +26,7 @@ const onlyThisSite: Plugin = {
       injectTo: 'head-prepend',
       attrs: {
         'http-equiv': 'Content-Security-Policy',
-        content: "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'",
+        content: `default-src 'self'; style-src 'self' 'unsafe-hashes' ${artStyles}; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'`,
       },
     },
   ],
@@ -49,7 +63,7 @@ export default defineConfig({
       workbox: {
         // Nom de cache unique : d'autres sites partagent la même origine.
         cacheId: 'ouvertures-echecs-entrainement',
-        globPatterns: ['**/*.{html,js,css,svg,png}'],
+        globPatterns: ['**/*.{html,js,css,svg,png,woff2}'],
         cleanupOutdatedCaches: true,
       },
     }),

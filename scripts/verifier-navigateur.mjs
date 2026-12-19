@@ -134,6 +134,11 @@ console.log('  — serveur arrêté et connexion coupée —')
 await check("s'ouvre sans connexion", async () => {
   await assert.rejects(fetch(url))
   await page.reload()
+  // Premier lancement : trois écrans de présentation, que l'on peut passer.
+  await page.getByRole('heading', { name: 'Voici ton œuf de dragon' }).waitFor()
+  await layoutOk()
+  await shot('premier-lancement')
+  await button('Passer').tap()
   await page.getByRole('heading', { name: 'Mes ouvertures' }).waitFor()
   await layoutOk()
   await shot('accueil')
@@ -210,8 +215,9 @@ await check('seuls les coups ratés sont rejoués, puis le résultat est juste',
   await page.locator('.panel').tap()
   await tapMove(dragon[9])
   await page.getByText('À retenir').waitFor()
-  await page.getByText('3 erreurs.').waitFor()
-  await page.getByText(/Niveau 0\. À revoir demain/).waitFor()
+  await page.getByRole('heading', { name: '3 erreurs' }).waitFor()
+  await page.getByText('Niveau 0', { exact: true }).waitFor()
+  await page.getByText('À revoir demain', { exact: true }).waitFor()
   await layoutOk()
   await shot('resultat')
   await button('Terminer').tap()
@@ -223,10 +229,14 @@ await check("la progression survit à la fermeture de l'application", async () =
   await page.reload()
   await page.getByText("1 jour d'affilée").waitFor()
   await page.getByRole('link', { name: /Sicilian Defense/ }).tap()
-  await page.getByText('Niveau 0. À revoir demain').waitFor()
-  assert.equal(await page.locator('.variant').count(), data.filter((v) => v.opening === 'sicilian').length)
+  assert.equal(await page.locator('.etape').count(), data.filter((v) => v.opening === 'sicilian').length)
   await layoutOk()
   await shot('liste')
+  await page.getByRole('link', { name: 'Dragon: basic setup, Niveau 0' }).tap()
+  await page.getByText('Niveau 0. À revoir demain').waitFor()
+  await shot('fiche')
+  await page.keyboard.press('Escape')
+  await page.getByRole('dialog').waitFor({ state: 'detached' })
 })
 
 await check('la variante surprise cache son nom jusqu’à la fin', async () => {
@@ -241,7 +251,7 @@ await check('la variante surprise cache son nom jusqu’à la fin', async () => 
     const text = await page.locator('body').innerText()
     const header = await page.locator('.header').innerText()
     for (const v of main) assert.ok(!text.includes(v.name) && !header.includes(v.trigger), `nom visible : ${v.name}`)
-    const white = await page.locator('.white-move b').innerText()
+    const white = await page.locator('.blanc b').innerText()
     candidates = candidates.filter(({ v }) => label(ply) + v.moves[ply - 1]?.[0] === white)
     assert.ok(candidates.length, `coup inconnu : ${white}`)
     if (ply === 5) await shot('surprise')
@@ -250,10 +260,11 @@ await check('la variante surprise cache son nom jusqu’à la fin', async () => 
     const over = candidates.find(({ moves }) => moves.length === ply - 1)
     if (over && candidates.length === 1) {
       await page.locator('.panel').tap()
-      await page.getByRole('heading', { name: over.v.name }).waitFor()
-      await page.getByText('Sans faute.').waitFor()
+      await page.getByText(over.v.name, { exact: true }).waitFor()
+      await page.getByRole('heading', { name: 'Sans faute' }).waitFor()
       // La Dragon a déjà été jouée plus haut : sans faute avant sa date, elle reste au niveau 0.
-      await page.getByText(over.v.id === 'sic-dra' ? 'tu restes au niveau 0. À revoir demain.' : 'Niveau 0 → 1. À revoir demain.').waitFor()
+      await page.getByText(over.v.id === 'sic-dra' ? 'Révision en avance : tu restes au niveau 0' : 'Niveau 0 → 1', { exact: true }).waitFor()
+      await page.getByText('À revoir demain', { exact: true }).waitFor()
       break
     }
     await page.locator('.panel').tap()
@@ -287,7 +298,7 @@ await check('export, effacement puis import redonnent la même progression', asy
   await button('Effacer ma progression').tap()
   await button('Effacer').tap()
   await page.getByText('Progression effacée.').waitFor()
-  assert.deepEqual(await stored(), { variants: {}, puzzles: {}, days: [] })
+  assert.deepEqual(await stored(), { variants: {}, puzzles: {}, days: [], stage: 0 })
   await page.locator('input[type=file]').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{}') })
   await page.getByText('Ce fichier ne vient pas de cette application.').waitFor()
   await page.locator('input[type=file]').setInputFiles({ name: 'p.json', mimeType: 'application/json', buffer: readFileSync(file) })
@@ -304,7 +315,7 @@ await check('tactique : erreur, indice et réussite au toucher, des deux côtés
       const tx = open.result.transaction('donnees', 'readwrite')
       const store = tx.objectStore('donnees')
       const get = store.get('progression')
-      get.onsuccess = () => { const { puzzles: _, ...old } = get.result; store.put(old, 'progression') }
+      get.onsuccess = () => { const { puzzles: _, stage: __, ...old } = get.result; store.put(old, 'progression') }
       tx.oncomplete = () => { open.result.close(); done() }
     }
   }))
@@ -312,7 +323,7 @@ await check('tactique : erreur, indice et réussite au toucher, des deux côtés
   await page.getByRole('button', { name: 'Retour' }).tap()
   await page.getByText("1 jour d'affilée").waitFor()
   await page.getByRole('link', { name: 'Tactique' }).tap()
-  await page.getByText('/ 1000 exercices réussis').waitFor()
+  await page.getByText(/^0 \/ 1\s000 exercices réussis$/).waitFor()
   await layoutOk()
   await shot('tactique')
   await page.getByRole('button', { name: /S'exercer/ }).tap()
@@ -355,7 +366,7 @@ await check('tactique : erreur, indice et réussite au toucher, des deux côtés
   }
   assert.equal(sides.size, 2)
   await button('Arrêter').tap()
-  await page.getByText(`${solved} / 1000 exercices réussis`).waitFor()
+  await page.getByText(new RegExp(`^${solved} / 1\\s000 exercices réussis$`)).waitFor()
   await page.getByRole('link', { name: /Fourchette/ }).tap()
   await page.getByRole('heading', { name: 'Fourchette' }).waitFor()
   await page.getByRole('button', { name: 'Retour' }).tap()
@@ -371,9 +382,10 @@ await check('le thème sombre s’applique et reste après redémarrage', async 
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark')
   await page.getByRole('button', { name: 'Retour' }).tap()
   await shot('accueil-sombre')
-  await page.getByRole('link', { name: /King's Indian Defense/ }).tap()
+  await page.getByRole('link', { name: /King's Indian/ }).tap()
   await shot('liste-sombre')
-  await page.getByRole('link', { name: "M'entraîner sur Basic setup" }).tap()
+  await page.getByRole('link', { name: /^Basic setup,/ }).tap()
+  await button("M'entraîner").tap()
   await myTurn()
   await shot('entrainer-sombre')
 })

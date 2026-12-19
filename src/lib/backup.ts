@@ -1,9 +1,10 @@
 import { isDay } from './dates'
+import { withStage } from './stage'
 import { MAX_LEVEL, type Progress, type PuzzleProgress, type VariantProgress } from './progress'
 
 const APP = 'ouvertures-echecs'
-// Version 1 : avant l'onglet Tactique, donc sans exercices. Toujours importable.
-const VERSION = 2
+// Version 1 : sans exercices. Version 2 : sans stade du dragon. Toutes restent importables.
+const VERSION = 3
 
 export function exportProgress(progress: Progress, now: Date = new Date()): string {
   return JSON.stringify(
@@ -27,13 +28,15 @@ export function importProgress(text: string): Progress {
   if (!isObject(data) || data.app !== APP) {
     throw new Error("Ce fichier ne vient pas de cette application.")
   }
-  if (data.version !== 1 && data.version !== VERSION) {
+  if (![1, 2, VERSION].includes(data.version as number)) {
     throw new Error("Ce fichier vient d'une autre version de l'application.")
   }
   const damaged = new Error('Ce fichier est abîmé : la progression est illisible.')
   if (!isObject(data.progress)) throw damaged
   const { variants, days } = data.progress
   const puzzles = data.version === 1 ? {} : data.progress.puzzles
+  const stage = data.version === VERSION ? data.progress.stage : 0
+  if (!Number.isInteger(stage) || (stage as number) < 0 || (stage as number) > 4) throw damaged
   if (!isObject(variants) || !isObject(puzzles) || !Array.isArray(days) || !days.every(isDay)) throw damaged
 
   const entries = Object.entries(variants).map(([id, v]): [string, VariantProgress] => {
@@ -57,9 +60,10 @@ export function importProgress(text: string): Progress {
     if (!isObject(v) || typeof v.solved !== 'boolean' || !isDay(v.last)) throw damaged
     return [id, { solved: v.solved, last: v.last }]
   })
-  return {
+  return withStage({
+    stage: stage as number,
     variants: Object.fromEntries(entries),
     puzzles: Object.fromEntries(puzzleEntries),
     days: [...new Set(days)].sort(),
-  }
+  })
 }

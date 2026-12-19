@@ -1,38 +1,26 @@
-import type { ReactNode } from 'react'
+import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { describeDue } from '../lib/dates'
 import { MAX_LEVEL, type VariantProgress } from '../lib/progress'
 import { goBack, navigate } from '../lib/router'
+import { Dragon, Icon, type Anim, type Mood } from './art'
 
-const ICONS = {
-  back: 'M15 5l-7 7 7 7',
-  prev: 'M15 5l-7 7 7 7',
-  next: 'M9 5l7 7-7 7',
-  first: 'M18 5l-7 7 7 7M6 5v14',
-  book: 'M12 6.5C10 5 7 4.5 4 4.5v13c3 0 6 .5 8 2 2-1.5 5-2 8-2v-13c-3 0-6 .5-8 2zM12 6.5v13',
-  bolt: 'M13 3L5 14h6l-1 7 8-11h-6z',
-  settings: 'M4 7h9M19 7h1M4 17h1M11 17h9M16 4.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5zM8 14.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z',
-}
-
-export const Icon = ({ name }: { name: keyof typeof ICONS }) => (
-  <svg viewBox="0 0 24 24" className="icon" aria-hidden="true">
-    <path d={ICONS[name]} />
-  </svg>
-)
-
-export function Link({ to, className, children, label }: {
+export function Link({ to, className, children, label, style, replace }: {
   to: string
   className?: string
   children: ReactNode
   label?: string
+  style?: React.CSSProperties
+  replace?: boolean
 }) {
   return (
     <a
       href={`#${to}`}
       className={className}
+      style={style}
       aria-label={label}
       onClick={(e) => {
         e.preventDefault()
-        navigate(to)
+        navigate(to, { replace })
       }}
     >
       {children}
@@ -73,10 +61,10 @@ export function Header({ title, subtitle, parent, side }: {
 }) {
   return (
     <header className="header">
-      <button type="button" className="icon-button" aria-label="Retour" onClick={() => goBack(parent)}>
+      <button type="button" className="retour" aria-label="Retour" onClick={() => goBack(parent)}>
         <Icon name="back" />
       </button>
-      <div className="header-title">
+      <div>
         <h1>{title}</h1>
         {subtitle && <p>{subtitle}</p>}
       </div>
@@ -85,17 +73,65 @@ export function Header({ title, subtitle, parent, side }: {
   )
 }
 
-export function Level({ progress, today }: { progress?: VariantProgress; today: string }) {
-  if (!progress) return <p className="level">Pas encore travaillée</p>
+export function Pips({ level }: { level: number }) {
   return (
-    <p className="level">
-      <span className="pips" aria-hidden="true">
-        {Array.from({ length: MAX_LEVEL }, (_, i) => (
-          <i key={i} className={i < progress.level ? 'on' : ''} />
-        ))}
-      </span>
-      Niveau {progress.level}. {describeDue(progress.due, today)}
-    </p>
+    <span className="pips" aria-hidden="true">
+      {Array.from({ length: MAX_LEVEL }, (_, i) => (
+        <i key={i} className={i < level ? 'on' : ''} />
+      ))}
+    </span>
+  )
+}
+
+export function levelText(progress: VariantProgress | undefined, today: string): string {
+  if (!progress) return 'Pas encore travaillée'
+  return `Niveau ${progress.level}. ${describeDue(progress.due, today)}`
+}
+
+/**
+ * Le dragon et sa bulle. Si le texte est long, la bulle s'agrandit et le dragon rétrécit ;
+ * s'il ne tient toujours pas, le panneau défile : aucun texte n'est jamais coupé.
+ */
+export function Coach({ stage, mood, anim, animKey, good, children }: {
+  stage: number
+  mood: Mood
+  anim?: Anim
+  /** Change à chaque événement, pour rejouer l'animation du dragon. */
+  animKey?: string | number
+  good?: boolean
+  children: ReactNode
+}) {
+  const box = useRef<HTMLDivElement>(null)
+  const dragon = useRef<SVGSVGElement>(null)
+
+  useLayoutEffect(() => {
+    const panel = box.current?.parentElement
+    const svg = dragon.current
+    if (!panel || !svg) return
+    const fits = () => panel.scrollHeight <= panel.clientHeight + 1
+    const fit = () => {
+      panel.classList.remove('defile', 'serre')
+      for (let width = 142; width >= 64; width -= 6) {
+        svg.style.width = `${width}px`
+        if (fits()) return
+      }
+      // Encore trop long : on resserre les marges, puis, en dernier recours, le panneau défile.
+      panel.classList.add('serre')
+      if (!fits()) panel.classList.add('defile')
+    }
+    fit()
+    const observer = new ResizeObserver(fit)
+    observer.observe(panel)
+    return () => observer.disconnect()
+  })
+
+  return (
+    <div ref={box} className={`coach ${good ? 'bien' : ''}`}>
+      <Dragon key={animKey} ref={dragon} stage={stage} mood={mood} width={142} anim={anim} hidden />
+      <div className="bulle gauche" aria-live="polite">
+        {children}
+      </div>
+    </div>
   )
 }
 

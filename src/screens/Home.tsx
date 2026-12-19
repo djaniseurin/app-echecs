@@ -1,17 +1,13 @@
-import { MiniBoard } from '../components/Board'
-import { Icon, Link, Tabs, plural } from '../components/ui'
-import { addDays } from '../lib/dates'
+import { Dragon, Icon, Scene } from '../components/art'
+import { Link, Tabs } from '../components/ui'
 import { masteredCount, reviewQueue, streak } from '../lib/progress'
-import { OPENINGS, getLine, lines, linesOf, type Opening } from '../lib/repertoire'
+import { lines, linesOf, type Opening } from '../lib/repertoire'
 import { navigate } from '../lib/router'
 import { useStore } from '../lib/store'
 import { useToday } from '../lib/useToday'
 
-/** Position qui illustre chaque carte : variante et nombre de demi-coups, tirés des données. */
-const COVER: Record<Opening, [id: string, ply: number]> = {
-  sicilian: ['sic-dra', 10],
-  'kings-indian': ['kid-base', 10],
-}
+/** Noms courts : les deux cartes tiennent côte à côte. */
+const SHORT: Record<Opening, string> = { sicilian: 'Sicilian Defense', 'kings-indian': "King's Indian" }
 
 export function Home() {
   const { progress, applyUpdate } = useStore()
@@ -19,73 +15,69 @@ export function Home() {
   const queue = reviewQueue(lines, progress, today)
   const hasNew = queue.some((i) => i.isNew)
   const days = streak(progress.days, today)
-  const week = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6))
+  // Le décor est le lieu de la première variante à revoir.
+  const place: Opening = queue[0]?.line.opening ?? 'kings-indian'
+  const message =
+    queue.length === 0
+      ? 'Tout est fait. Reviens demain.'
+      : queue.length === 1
+        ? hasNew ? 'Une nouvelle variante t\'attend.' : 'Une variante t\'attend.'
+        : `${queue.length} variantes t'attendent${hasNew ? ', dont une nouvelle' : ''}.`
 
   return (
-    <div className="page">
-      <header className="home-header">
-        <h1>Mes ouvertures</h1>
-        <Link to="/reglages" className="icon-button" label="Réglages">
-          <Icon name="settings" />
-        </Link>
+    <div className="screen">
+      <header className="lieu accueil">
+        <Scene place={place} />
+        <div className="haut">
+          <h1>Mes ouvertures</h1>
+          <Link to="/reglages" className="rond" label="Réglages">
+            <Icon name="settings" />
+          </Link>
+        </div>
+        <p className="serie">
+          <Icon name="flame" />
+          <b>{days > 1 ? `${days} jours` : `${days} jour`}</b> d'affilée
+        </p>
+        <div className="duo">
+          <Dragon stage={progress.stage} mood={queue.length ? 'explique' : 'bravo'} width={176} anim="respire" />
+          <p className="bulle gauche">{message}</p>
+        </div>
       </header>
-      <main>
+      <main className="feuille">
         {applyUpdate && (
           <div className="banner">
             <p>Une nouvelle version est prête.</p>
-            <button type="button" className="button small" onClick={applyUpdate}>Mettre à jour</button>
+            <button type="button" className="button" onClick={applyUpdate}>Mettre à jour</button>
           </div>
         )}
-        <section className="streak" aria-label="Régularité">
-          <p>
-            <strong>{days}</strong> {days > 1 ? "jours d'affilée" : "jour d'affilée"}
-          </p>
-          <ol aria-hidden="true">
-            {week.map((day) => (
-              <li key={day} className={`${progress.days.includes(day) ? 'on' : ''} ${day === today ? 'today' : ''}`}>
-                {new Date(`${day}T12:00`).toLocaleDateString('fr-FR', { weekday: 'narrow' })}
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        {(Object.keys(OPENINGS) as Opening[]).map((opening) => {
-          const { mastered, total } = masteredCount(linesOf(opening), progress)
-          const [id, ply] = COVER[opening]
-          const line = getLine(id)
-          return (
-            <Link key={opening} to={`/ouverture/${opening}`} className="opening-card">
-              {line && <MiniBoard fen={line.fens[ply]} />}
-              <div>
-                <h2>{OPENINGS[opening]}</h2>
-                <p>Contre {opening === 'sicilian' ? '1.e4' : '1.d4'}</p>
-                <p className="count">
-                  <strong>{mastered}</strong> / {total} maîtrisées
-                </p>
-                <div className="bar" aria-hidden="true">
+        {queue.length ? (
+          <button type="button" className="button primary big" onClick={() => navigate('/revision')}>
+            Réviser aujourd'hui
+          </button>
+        ) : (
+          <button type="button" className="button primary big" onClick={() => navigate(`/surprise/${place}`)}>
+            Variante surprise
+          </button>
+        )}
+        <div className="lieux">
+          {(['sicilian', 'kings-indian'] as const).map((opening) => {
+            const { mastered, total } = masteredCount(linesOf(opening), progress)
+            return (
+              <Link key={opening} to={`/ouverture/${opening}`} className="carte-lieu">
+                <Scene place={opening} />
+                <b>{SHORT[opening]}</b>
+                <small>{mastered} / {total} maîtrisées</small>
+                <span className="bar" aria-hidden="true">
                   <i style={{ width: `${(mastered / total) * 100}%` }} />
-                </div>
-              </div>
-            </Link>
-          )
-        })}
+                </span>
+              </Link>
+            )
+          })}
+        </div>
       </main>
-      <footer className="actions with-tabs">
-        <button
-          type="button"
-          className="button primary big"
-          disabled={queue.length === 0}
-          onClick={() => navigate('/revision')}
-        >
-          Réviser aujourd'hui
-          <small>
-            {queue.length === 0
-              ? 'Tout est fait. Reviens demain.'
-              : `${plural(queue.length, 'variante')}${hasNew ? (queue.length > 1 ? ', dont une nouvelle' : ' à découvrir') : ' à revoir'}`}
-          </small>
-        </button>
+      <div className="pied">
         <Tabs current="openings" />
-      </footer>
+      </div>
     </div>
   )
 }

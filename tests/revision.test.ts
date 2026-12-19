@@ -53,7 +53,7 @@ describe('Niveaux', () => {
 
   it('est maîtrisée à partir du niveau 3, alternatives exclues', () => {
     const ls = linesOf('sicilian')
-    const p: Progress = { variants: { 'sic-dra': at(3), 'sic-bow': at(2), 'sic-naj': at(5) }, puzzles: {}, days: [] }
+    const p: Progress = { variants: { 'sic-dra': at(3), 'sic-bow': at(2), 'sic-naj': at(5) }, puzzles: {}, days: [], stage: 0 }
     expect(masteredCount(ls, p)).toEqual({ mastered: 1, total: ls.filter((l) => !l.alternative).length })
   })
 })
@@ -129,6 +129,7 @@ describe('Réviser aujourd’hui', () => {
       variants: Object.fromEntries(lines.map((l) => [l.id, at(1, '2026-01-02')])),
       puzzles: {},
       days: [],
+      stage: 0,
     }
     expect(reviewQueue(lines, all, T)).toHaveLength(lines.filter((l) => !l.alternative).length)
     expect(reviewQueue(lines, all, T).some((i) => i.line.alternative)).toBe(false)
@@ -155,7 +156,7 @@ describe('Variante surprise', () => {
     }
   })
   it('favorise les variantes les moins connues', () => {
-    const p: Progress = { variants: { 'sic-dra': at(5), 'sic-bow': at(0) }, puzzles: {}, days: [] }
+    const p: Progress = { variants: { 'sic-dra': at(5), 'sic-bow': at(0) }, puzzles: {}, days: [], stage: 0 }
     const count: Record<string, number> = {}
     for (let i = 0; i < 6000; i++) {
       const { id } = pickSurprise(ls, p, undefined, () => i / 6000)

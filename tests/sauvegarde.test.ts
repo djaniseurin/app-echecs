@@ -15,9 +15,9 @@ describe('Export et import', () => {
   })
 
   it('acceptent un fichier exporté avant l’onglet Tactique', () => {
-    const { puzzles: _, ...old } = recordResult(emptyProgress(), 'sic-dra', 0, '2026-03-01')
+    const { puzzles: _, stage: __, ...old } = recordResult(emptyProgress(), 'sic-dra', 0, '2026-03-01')
     const file = JSON.stringify({ app: 'ouvertures-echecs', version: 1, progress: old })
-    expect(importProgress(file)).toStrictEqual({ ...old, puzzles: {} })
+    expect(importProgress(file)).toStrictEqual({ ...old, puzzles: {}, stage: 0 })
   })
 
   it('fonctionnent avec une progression vide', () => {
@@ -29,8 +29,8 @@ describe('Export et import', () => {
     ['un autre JSON', '{"a":1}'],
     ['null', 'null'],
     ['une liste', '[]'],
-    ['un niveau impossible', exportProgress({ variants: { a: { level: 9, due: '2026-01-01', firstSeen: '2026-01-01', lastPlayed: '2026-01-01' } }, puzzles: {}, days: [] })],
-    ['une date impossible', exportProgress({ variants: {}, puzzles: {}, days: ['2026-02-31'] })],
+    ['un niveau impossible', exportProgress({ variants: { a: { level: 9, due: '2026-01-01', firstSeen: '2026-01-01', lastPlayed: '2026-01-01' } }, puzzles: {}, days: [], stage: 0 })],
+    ['une date impossible', exportProgress({ variants: {}, puzzles: {}, days: ['2026-02-31'], stage: 0 })],
   ])('refusent %s', (_name, text) => {
     expect(() => importProgress(text)).toThrow(/Ce fichier/)
   })

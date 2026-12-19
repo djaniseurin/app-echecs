@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
+import { Dragon, Icon, Scene, type IconName, type Mood, type Anim } from '../components/art'
 import { Board } from '../components/Board'
-import { Header, Link, Tabs, plural } from '../components/ui'
+import { Coach, Header, Link, Tabs, plural } from '../components/ui'
 import { toDay } from '../lib/dates'
 import { recordPuzzle } from '../lib/progress'
 import {
@@ -8,7 +9,7 @@ import {
   type Puzzle, type Theme,
 } from '../lib/puzzles'
 import { goBack, navigate } from '../lib/router'
-import { play } from '../lib/sound'
+import { feel, moveSound, play } from '../lib/sound'
 import { changeProgress, getState, useStore } from '../lib/store'
 
 export default function Tactics({ page, theme }: { page: 'home' | 'play'; theme?: string }) {
@@ -17,48 +18,50 @@ export default function Tactics({ page, theme }: { page: 'home' | 'play'; theme?
   return <Session key={known ?? 'tout'} theme={known} />
 }
 
+const THEME_ICONS: Record<Theme, IconName> = { hangingPiece: 'target', fork: 'fork', pin: 'pin', mateIn1: 'star', mateIn2: 'crown' }
+
 function TacticsHome() {
   const { progress } = useStore()
   const solved = solvedCount(puzzles, progress)
   return (
-    <div className="page">
-      <header className="home-header">
-        <h1>Tactique</h1>
-      </header>
-      <main>
-        <p className="total">
-          <strong>{solved}</strong> / {puzzles.length} exercices réussis
+    <div className="screen">
+      <header className="lieu accueil court">
+        <Scene place="tactique" />
+        <div className="haut">
+          <h1>Tactique</h1>
+        </div>
+        <p className="serie">
+          <b>{solved}</b> / {puzzles.length.toLocaleString('fr-FR').replace('\u202f', '\u00a0')} exercices réussis
         </p>
-        <ul className="themes">
-          {(Object.keys(THEMES) as Theme[]).map((theme) => {
-            const all = puzzlesOf(theme)
-            const done = solvedCount(all, progress)
-            return (
-              <li key={theme}>
-                <Link to={`/tactique/${theme}`}>
-                  <span className="theme-name">
-                    <b>{THEMES[theme].name}</b>
-                    <span>{done} / {all.length}</span>
-                  </span>
-                  <span className="bar" aria-hidden="true"><i style={{ width: `${(done / all.length) * 100}%` }} /></span>
-                  <span className="theme-text">{THEMES[theme].text}</span>
-                </Link>
-              </li>
-            )
-          })}
-        </ul>
-        <p className="note source">
+        <div className="duo">
+          <Dragon stage={progress.stage} mood="reflechit" width={132} anim="respire" />
+          <p className="bulle gauche">Trouve le meilleur coup.</p>
+        </div>
+      </header>
+      <main className="feuille themes">
+        {(Object.keys(THEMES) as Theme[]).map((theme) => {
+          const all = puzzlesOf(theme)
+          const done = solvedCount(all, progress)
+          return (
+            <Link key={theme} to={`/tactique/${theme}`} label={`${THEMES[theme].name}, ${done} sur ${all.length} réussis`}>
+              <Icon name={THEME_ICONS[theme]} />
+              <b>{THEMES[theme].name}</b>
+              <small>{done} / {all.length}</small>
+              <span className="bar" aria-hidden="true"><i style={{ width: `${(done / all.length) * 100}%` }} /></span>
+            </Link>
+          )
+        })}
+        <p className="source">
           Exercices classés de {puzzles[0].rating} à {puzzles[puzzles.length - 1].rating} Elo (échelle Lichess), issus de
           la base de puzzles de Lichess, database.lichess.org, placée dans le domaine public (CC0).
         </p>
       </main>
-      <footer className="actions with-tabs">
-        <button type="button" className="button primary big" onClick={() => navigate('/tactique/tout')}>
-          S'exercer
-          <small>Tous les thèmes mélangés</small>
-        </button>
+      <div className="pied">
+        <footer className="actions avec-onglets">
+          <button type="button" className="button primary" onClick={() => navigate('/tactique/tout')}>S'exercer</button>
+        </footer>
         <Tabs current="tactics" />
-      </footer>
+      </div>
     </div>
   )
 }
@@ -69,7 +72,7 @@ function Session({ theme }: { theme?: Theme }) {
   if (!puzzle) {
     const left = puzzlesOf(theme).length - solvedCount(puzzlesOf(theme), getState().progress)
     return (
-      <div className="page">
+      <div className="screen">
         <Header title={theme ? THEMES[theme].name : 'Tactique'} parent="/tactique" />
         <main>
           <p className="empty">
@@ -88,15 +91,20 @@ function Session({ theme }: { theme?: Theme }) {
 
 function Play({ puzzle, theme, onNext }: { puzzle: Puzzle; theme?: Theme; onNext: () => void }) {
   const [a, setA] = useState(() => startPuzzle(puzzle))
+  const { progress } = useStore()
   const [rejected, setRejected] = useState<{ from: string; to: string; n: number; kind: 'wrong' }>()
+  const [good, setGood] = useState<string>()
+  const [event, setEvent] = useState(0)
   const advancedAt = useRef(0)
   const auto = a.awaiting === 'auto'
   const done = a.awaiting === 'done'
   const side = a.side === 'w' ? 'White' : 'les noirs'
 
   function opponent() {
-    setA(opponentMoves(a))
-    play('move')
+    const next = opponentMoves(a)
+    setA(next)
+    const move = next.played.at(-1)
+    play(move ? moveSound(move.san) : 'move')
   }
 
   useEffect(() => {
@@ -110,13 +118,18 @@ function Play({ puzzle, theme, onNext }: { puzzle: Puzzle; theme?: Theme; onNext
     const { attempt, result } = tryMove(a, from, to)
     if (result === 'illegal') return
     setA(attempt)
+    setEvent((n) => n + 1)
     if (result === 'wrong') {
+      setGood(undefined)
       setRejected((r) => ({ from, to, n: (r?.n ?? 0) + 1, kind: 'wrong' }))
       play('wrong')
+      feel('wrong')
       return
     }
     setRejected(undefined)
-    play(attempt.awaiting === 'done' ? 'done' : 'move')
+    setGood(to)
+    play(attempt.awaiting === 'done' ? 'done' : 'good')
+    feel('good')
     if (attempt.awaiting === 'done') {
       const today = toDay()
       void changeProgress((p) => recordPuzzle(p, puzzle.id, attempt.errors === 0, today))
@@ -127,16 +140,22 @@ function Play({ puzzle, theme, onNext }: { puzzle: Puzzle; theme?: Theme; onNext
     if (performance.now() - advancedAt.current < 400) return
     setA(puzzleHint(a))
     setRejected(undefined)
+    setEvent((n) => n + 1)
   }
 
   const last = a.played.at(-1)
   const mine = a.awaiting === 'me'
   const expected = expectedMove(a)
   const opponentSan = mine && last ? `${a.side === 'w' ? '...' : ''}${last.san}` : ''
+  let mood: Mood = mine ? 'reflechit' : 'explique'
+  let anim: Anim | undefined
+  if (a.notice) [mood, anim] = ['oups', 'secoue']
+  else if (a.hint > 0 && mine) mood = 'astuce'
+  else if (done || (auto && a.played.length > 0)) [mood, anim] = ['bravo', progress.stage === 0 ? 'balance' : 'bond']
 
   return (
     <div
-      className="game"
+      className="screen seance"
       onPointerDownCapture={(e) => {
         if (!auto || (e.target as Element).closest('.header')) return
         advancedAt.current = performance.now()
@@ -157,10 +176,11 @@ function Play({ puzzle, theme, onNext }: { puzzle: Puzzle; theme?: Theme; onNext
         hintFrom={mine && a.hint >= 1 ? expected.from : undefined}
         hintTo={mine && a.hint === 2 ? expected.to : undefined}
         rejected={rejected}
+        good={good}
         onMove={onMove}
       />
-      <main className="panel scroll">
-        <div className="comment" aria-live="polite">
+      <main className="panel">
+        <Coach stage={progress.stage} mood={mood} anim={anim} animKey={event} good={done && a.errors === 0}>
           {a.notice && <p className="notice wrong">{a.notice}</p>}
           {a.played.length === 0 && <p>Regarde le coup de ton adversaire.</p>}
           {mine && (
@@ -175,12 +195,12 @@ function Play({ puzzle, theme, onNext }: { puzzle: Puzzle; theme?: Theme; onNext
                 <b>{a.errors === 0 ? 'Réussi.' : 'Terminé, avec de l\'aide.'}</b>{' '}
                 {a.errors > 0 && !getState().progress.puzzles[puzzle.id]?.solved && 'Cet exercice reviendra un autre jour.'}
               </p>
-              <p className="takeaway"><b>{THEMES[puzzle.theme].name}</b> {THEMES[puzzle.theme].text}</p>
+              <p><b>{THEMES[puzzle.theme].name}</b> {THEMES[puzzle.theme].text}</p>
             </>
           )}
-        </div>
+        </Coach>
       </main>
-      <footer className="actions row">
+      <footer className={`actions ${done ? 'row' : ''}`}>
         {done ? (
           <>
             <button type="button" className="button" onClick={() => goBack('/tactique')}>Arrêter</button>
@@ -188,6 +208,7 @@ function Play({ puzzle, theme, onNext }: { puzzle: Puzzle; theme?: Theme; onNext
           </>
         ) : (
           <button type="button" className="button" disabled={a.hint === 2} onClick={onHint}>
+            <Icon name="hint" />
             {a.hint === 0 ? 'Indice' : a.hint === 1 ? 'Montrer la case' : 'Joue le coup entouré'}
           </button>
         )}

@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
+import { Icon, type Anim, type Mood } from '../components/art'
 import { Board } from '../components/Board'
-import { Header, plural } from '../components/ui'
-import { describeDue } from '../lib/dates'
+import { Coach, Header } from '../components/ui'
 import { isBlackPly, moveLabel, type Line } from '../lib/repertoire'
-import { play } from '../lib/sound'
-import { saveResult } from '../lib/store'
+import { feel, moveSound, play } from '../lib/sound'
+import { saveResult, useStore } from '../lib/store'
 import { advance, askHint, playBlack, startTraining, type Training } from '../lib/training'
+import { Finish } from './Finish'
 
 /** Temps avant que l'application enchaîne seule. Toucher l'écran la fait enchaîner tout de suite. */
 function pause(t: Training): number {
@@ -14,7 +15,7 @@ function pause(t: Training): number {
   return t.phase === 'replay' || lineOver ? 2500 : 1000
 }
 
-interface Props {
+export interface TrainProps {
   line: Line
   parent: string
   /** Variante surprise : le nom et les commentaires de White restent cachés jusqu'à la fin. */
@@ -26,9 +27,12 @@ interface Props {
   onRestart: () => void
 }
 
-export function Train({ line, parent, secret = false, onFinish, finishLabel, onNext, nextLabel, onRestart }: Props) {
+export function Train({ line, parent, secret = false, onFinish, finishLabel, onNext, nextLabel, onRestart }: TrainProps) {
+  const { progress } = useStore()
   const [t, setT] = useState(() => startTraining(line))
   const [rejected, setRejected] = useState<{ from: string; to: string; n: number; kind: 'wrong' | 'other' }>()
+  const [good, setGood] = useState<string>()
+  const [event, setEvent] = useState(0)
   const [outcome, setOutcome] = useState<ReturnType<typeof saveResult>>()
   const advancedAt = useRef(0)
   const done = t.phase === 'done'
@@ -39,7 +43,9 @@ export function Train({ line, parent, secret = false, onFinish, finishLabel, onN
     if (next === t) return
     setT(next)
     setRejected(undefined)
-    play(next.phase === 'done' ? 'done' : 'move')
+    setGood(undefined)
+    if (next.phase === 'done') play('done')
+    else if (next.ply > t.ply) play(moveSound(line.plies[next.ply - 1].san))
   }
 
   useEffect(() => {
@@ -53,16 +59,23 @@ export function Train({ line, parent, secret = false, onFinish, finishLabel, onN
     const { training, result } = playBlack(t, from, to)
     if (result === 'illegal') return
     setT(training)
+    setEvent((n) => n + 1)
     if (result === 'good') {
       setRejected(undefined)
-      play('move')
+      setGood(to)
+      play('good')
+      feel('good')
       // Enregistré dès la fin de la variante, même si tu quittes avant de rejouer tes erreurs.
       if (training.phase === 'main' && training.ply === line.plies.length) {
         setOutcome(saveResult(line.id, training.errors))
       }
     } else {
+      setGood(undefined)
       setRejected((r) => ({ from, to, n: (r?.n ?? 0) + 1, kind: result }))
-      if (result === 'wrong') play('wrong')
+      if (result === 'wrong') {
+        play('wrong')
+        feel('wrong')
+      }
     }
   }
 
@@ -71,22 +84,41 @@ export function Train({ line, parent, secret = false, onFinish, finishLabel, onN
     if (performance.now() - advancedAt.current < 400) return
     setT(askHint(t))
     setRejected(undefined)
+    setEvent((n) => n + 1)
+  }
+
+  if (done && outcome) {
+    return (
+      <Finish
+        line={line}
+        errors={t.errors}
+        outcome={outcome}
+        primary={onNext ? { label: nextLabel!, action: onNext } : { label: finishLabel, action: onFinish }}
+        secondary={onNext ? { label: finishLabel, action: onFinish } : { label: 'Rejouer', action: onRestart }}
+      />
+    )
   }
 
   const expected = line.plies[t.ply]
   const last = t.ply > 0 ? line.plies[t.ply - 1] : undefined
-  const hidden = secret && !done
   const blackMoves = line.plies.length / 2
   const step = t.phase === 'replay' ? `${t.replayIndex + 1}/${t.missed.length}` : `${Math.floor(t.ply / 2)}/${blackMoves}`
 
-  // Coup de White affiché, précédé de ton dernier coup : le commentaire reste lisible.
-  const whiteIndex = !done && t.awaiting === 'black' ? t.ply - 1 : -1
+  // Ton dernier coup puis la réponse de White : les deux commentaires restent lisibles.
+  const whiteIndex = t.awaiting === 'black' ? t.ply - 1 : -1
   const blackIndex = t.awaiting === 'black' ? (t.phase === 'main' ? t.ply - 2 : -1) : t.ply - 1
   const line1 = blackIndex >= 1 && isBlackPly(blackIndex) ? line.plies[blackIndex] : undefined
 
+  const justPlayed = t.awaiting === 'auto' && t.ply > 0 && isBlackPly(t.ply - 1)
+  let mood: Mood = t.ply === 0 ? 'reflechit' : 'explique'
+  let anim: Anim | undefined
+  if (t.notice?.kind === 'wrong') [mood, anim] = ['oups', 'secoue']
+  else if (t.hint > 0) mood = 'astuce'
+  else if (justPlayed) [mood, anim] = ['bravo', progress.stage === 0 ? 'balance' : 'bond']
+
   return (
     <div
-      className="game"
+      className="screen seance"
       onPointerDownCapture={(e) => {
         if (!auto || (e.target as Element).closest('.header')) return
         advancedAt.current = performance.now()
@@ -94,12 +126,10 @@ export function Train({ line, parent, secret = false, onFinish, finishLabel, onN
       }}
     >
       <Header
-        title={hidden ? 'Variante surprise' : line.name}
-        subtitle={
-          t.phase === 'replay' ? 'Coups à reprendre' : hidden ? 'Trouve les coups, le nom vient à la fin' : line.trigger
-        }
+        title={secret ? 'Variante surprise' : line.name}
+        subtitle={t.phase === 'replay' ? 'Coups à reprendre' : secret ? 'Trouve les coups, le nom vient à la fin' : line.trigger}
         parent={parent}
-        side={!done && <span className="step" aria-label={`Coup ${step.replace('/', ' sur ')}`}>{step}</span>}
+        side={<span className="step" aria-label={`Coup ${step.replace('/', ' sur ')}`}>{step}</span>}
       />
       <Board
         fen={line.fens[t.ply]}
@@ -108,10 +138,11 @@ export function Train({ line, parent, secret = false, onFinish, finishLabel, onN
         hintFrom={t.awaiting === 'black' && t.hint >= 1 ? expected.from : undefined}
         hintTo={t.awaiting === 'black' && t.hint === 2 ? expected.to : undefined}
         rejected={rejected}
+        good={good}
         onMove={onMove}
       />
-      <main className="panel scroll">
-        <div className="comment" aria-live="polite">
+      <main className="panel">
+        <Coach stage={progress.stage} mood={mood} anim={anim} animKey={event} good={justPlayed && !t.notice}>
           {t.notice && <p className={`notice ${t.notice.kind}`}>{t.notice.text}</p>}
           {t.ply === 0 && <p>White commence. Tu joues les noirs.</p>}
           {line1 && (
@@ -120,56 +151,19 @@ export function Train({ line, parent, secret = false, onFinish, finishLabel, onN
             </p>
           )}
           {whiteIndex >= 0 && (
-            <p className="white-move">
-              <b>{moveLabel(whiteIndex, line.plies[whiteIndex].san)}</b>{' '}
-              {hidden ? '' : line.plies[whiteIndex].comment}
+            <p className="blanc">
+              <b>{moveLabel(whiteIndex, line.plies[whiteIndex].san)}</b> {secret ? '' : line.plies[whiteIndex].comment}
             </p>
           )}
-          {t.phase === 'replay' && t.awaiting === 'black' && !t.notice && (
-            <p>Ce coup t'a échappé. Retrouve la réponse des noirs.</p>
-          )}
-          {done && outcome && (
-            <>
-              <p className="takeaway"><b>À retenir</b> {line.takeaway}</p>
-              <p className="result">
-                <b>{t.errors === 0 ? 'Sans faute.' : `${plural(t.errors, 'erreur')}.`}</b>{' '}
-                {describeOutcome(outcome, t.errors)}
-              </p>
-            </>
-          )}
-        </div>
+          {t.phase === 'replay' && t.awaiting === 'black' && !t.notice && <p>Ce coup t'a échappé. Retrouve la réponse des noirs.</p>}
+        </Coach>
       </main>
-      <footer className="actions row">
-        {done ? (
-          <>
-            {onNext ? (
-              <>
-                <button type="button" className="button" onClick={onFinish}>{finishLabel}</button>
-                <button type="button" className="button primary" onClick={onNext}>{nextLabel}</button>
-              </>
-            ) : (
-              <>
-                <button type="button" className="button" onClick={onRestart}>Rejouer</button>
-                <button type="button" className="button primary" onClick={onFinish}>{finishLabel}</button>
-              </>
-            )}
-          </>
-        ) : (
-          <button type="button" className="button" disabled={t.hint === 2} onClick={onHint}>
-            {t.hint === 0 ? 'Indice' : t.hint === 1 ? 'Montrer la case' : 'Joue le coup entouré'}
-          </button>
-        )}
+      <footer className="actions">
+        <button type="button" className="button" disabled={t.hint === 2 || t.awaiting !== 'black'} onClick={onHint}>
+          <Icon name="hint" />
+          {t.hint === 0 ? 'Indice' : t.hint === 1 ? 'Montrer la case' : 'Joue le coup entouré'}
+        </button>
       </footer>
     </div>
   )
-}
-
-function describeOutcome({ before, after, today }: ReturnType<typeof saveResult>, errors: number): string {
-  const due = `${describeDue(after.due, today)}.`
-  const from = before?.level ?? 0
-  if (after.level !== from) return `Niveau ${from} → ${after.level}. ${due}`
-  if (errors === 0 && before && before.due > today) {
-    return `Révision en avance : tu restes au niveau ${after.level}. ${due}`
-  }
-  return `Niveau ${after.level}. ${due}`
 }

@@ -5,7 +5,7 @@ import { lines, linesOf, type Opening } from '../lib/repertoire'
 import { goBack } from '../lib/router'
 import { getState } from '../lib/store'
 import { Learn } from './Learn'
-import { Train } from './Train'
+import { Train, type TrainProps } from './Train'
 import { Header } from '../components/ui'
 
 const firstDue = () => reviewQueue(lines, getState().progress, toDay())[0]
@@ -18,7 +18,7 @@ export function Review() {
 
   if (!item) {
     return (
-      <div className="page">
+      <div className="screen">
         <Header title="Réviser aujourd'hui" parent="/" />
         <main><p className="empty">Tout est fait pour aujourd'hui. Reviens demain.</p></main>
       </div>
@@ -39,7 +39,7 @@ export function Review() {
 }
 
 /** Remplace « Continuer » par « Terminer » quand il ne reste plus rien à revoir. */
-function TrainWithNext(props: Omit<Parameters<typeof Train>[0], 'onRestart'>) {
+function TrainWithNext(props: Omit<TrainProps, 'onRestart'>) {
   const [round, setRound] = useState(0)
   const more = reviewQueue(lines, getState().progress, toDay()).some((i) => i.line.id !== props.line.id)
   return (

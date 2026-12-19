@@ -1,0 +1,42 @@
+<symbol id="dragon-adulte-explique" viewBox="0 0 200 200">
+<title>Najdorf, adulte explique</title>
+<rect x="52" y="167" width="96" height="21" rx="9" fill="#e2d5ba" class="ln"/>
+<rect x="62" y="152" width="76" height="16" rx="8" fill="#e2d5ba" class="ln"/>
+<path class="arm" d="M128 150 C152 158 168 146 166 126"/>
+<path d="M128 150 C152 158 168 146 166 126" fill="none" stroke="#81b64c" stroke-width="10" stroke-linecap="round"/>
+<path d="M166 110 L177 126 L166 133 L155 126 Z" fill="#e2aa50" class="ln" style="stroke-width:3"/>
+<path d="M72 120 C54 100 34 102 28 118 C38 118 44 124 46 134 C52 128 60 130 64 136 Z" fill="#5f8f34" class="ln"/>
+<path d="M 128 120 C 146 100 166 102 172 118 C 162 118 156 124 154 134 C 148 128 140 130 136 136 Z" fill="#5f8f34" class="ln"/>
+<path d="M72 112 C62 128 62 148 68 156 H132 C138 148 138 128 128 112 Z" fill="#81b64c" class="ln"/>
+<path d="M86 120 C83 134 84 146 88 155 H112 C116 146 117 134 114 120 Z" fill="#f1e7d2" class="ln" style="stroke-width:3"/>
+<path d="M87 130 H113" fill="none" stroke="#e2d5ba" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M87 140 H113" fill="none" stroke="#e2d5ba" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M89 148 H111" fill="none" stroke="#e2d5ba" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M70 54 L58 24 L86 44 Z" fill="#e2aa50" class="ln"/>
+<path d="M 130 54 L 142 24 L 114 44 Z" fill="#e2aa50" class="ln"/>
+<path d="M91 44 L100 28 L109 44 Z" fill="#5f8f34" class="ln" style="stroke-width:3"/>
+<path d="M100 40 C132 40 148 58 148 80 C148 104 128 116 100 116 C72 116 52 104 52 80 C52 58 68 40 100 40 Z" fill="#81b64c" class="ln"/>
+<ellipse cx="100" cy="96" rx="29" ry="16" fill="#a9d27a" class="ln" style="stroke-width:3.5"/>
+<ellipse cx="91" cy="91" rx="2.6" ry="3.4" fill="#2b2622"/>
+<ellipse cx="109" cy="91" rx="2.6" ry="3.4" fill="#2b2622"/>
+<ellipse cx="64" cy="88" rx="7" ry="4.5" fill="#ef9f97" opacity=".75"/>
+<ellipse cx="136" cy="88" rx="7" ry="4.5" fill="#ef9f97" opacity=".75"/>
+<g class="yeux">
+<ellipse cx="80" cy="70" rx="6" ry="8.5" fill="#2b2622"/>
+<circle cx="82.2" cy="66.4" r="2.3" fill="#fff"/>
+<ellipse cx="120" cy="70" rx="6" ry="8.5" fill="#2b2622"/>
+<circle cx="122.2" cy="66.4" r="2.3" fill="#fff"/>
+</g>
+<path d="M70 57 Q79 52 88 56" fill="none" stroke="#2b2622" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M112 56 Q121 52 130 57" fill="none" stroke="#2b2622" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M86 101 Q100 110 114 101" fill="none" stroke="#2b2622" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M106 104.6 L109 110 L111.5 103" fill="#fff" stroke="#2b2622" stroke-width="2" stroke-linejoin="round"/>
+<path class="arm" d="M74 124 Q60 134 62 147"/>
+<path d="M74 124 Q60 134 62 147" fill="none" stroke="#81b64c" stroke-width="10" stroke-linecap="round"/>
+<circle cx="62" cy="149" r="7.5" fill="#81b64c" class="ln" style="stroke-width:4"/>
+<path class="arm" d="M126 124 Q142 118 148 102"/>
+<path d="M126 124 Q142 118 148 102" fill="none" stroke="#81b64c" stroke-width="10" stroke-linecap="round"/>
+<path d="M150 97 L152 82" fill="none" stroke="#3b3128" stroke-width="12" stroke-linecap="round"/>
+<path d="M150 97 L152 82" fill="none" stroke="#81b64c" stroke-width="5" stroke-linecap="round"/>
+<circle cx="149" cy="99" r="7.5" fill="#81b64c" class="ln" style="stroke-width:4"/>
+</symbol>
