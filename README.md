@@ -96,6 +96,8 @@ Bibliothèques incluses dans l'application : React (MIT), chess.js (BSD-2-Clause
 
 **Exercices** : 1 000 puzzles de la [base de Lichess](https://database.lichess.org/#puzzles), placée dans le domaine public (CC0). `scripts/choisir-puzzles.mjs` refait la sélection.
 
+**Sons** : 5 sons originaux en MP3 dans `public/sons/` (coup, prise, échec, erreur, réussite), sans licence à respecter. Ils sont chargés et décodés au premier toucher (Web Audio API), et gardés dans le cache hors connexion.
+
 **Police** : Nunito, seule police de l'application (titres en 900, boutons, libellés et coups en 700, textes en 500), via `@fontsource/nunito`, sous-ensemble latin, sous licence SIL Open Font License 1.1. Elle est incluse dans l'application, rien n'est chargé depuis Internet. L'OFL autorise l'usage et la redistribution dans une application, y compris commerciale ; elle interdit seulement de vendre la police seule.
 
 **Dessins** : le dragon Najdorf, les lieux de la Sicilian, de la King's Indian et de la Tactique, et les icônes viennent du kit de design « Mes ouvertures ». Le logo Dragonnet et le splash animé viennent de `logo-et-splash` (fichiers sources dans `assets/`). Les 8 autres lieux sont dessinés par `scripts/dessiner-lieux.mjs`, dans le même style. `node scripts/extraire-dessins.mjs kit-design-mes-ouvertures.html` les recopie tels quels dans `src/art/`, avec les décors des cartes (`src/art/cartes.json`).

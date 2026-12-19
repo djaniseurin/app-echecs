@@ -1,68 +1,93 @@
+import { Chess } from 'chess.js'
 import { getState } from './store'
 
-// Sons fabriqués par le navigateur : aucun fichier audio à charger.
-let ctx: AudioContext | undefined
+/** Les 5 sons de l'application (public/sons/). Aucun autre son. */
+export type Sound = 'move' | 'capture' | 'check' | 'wrong' | 'good'
+const SOUNDS: Sound[] = ['move', 'capture', 'check', 'wrong', 'good']
 
-function tone(freq: number, start: number, length: number, type: OscillatorType, volume: number) {
-  if (!ctx) return
-  const at = ctx.currentTime + start
-  const osc = ctx.createOscillator()
-  const gain = ctx.createGain()
-  osc.type = type
-  osc.frequency.value = freq
-  gain.gain.setValueAtTime(volume, at)
-  gain.gain.exponentialRampToValueAtTime(0.001, at + length)
-  osc.connect(gain).connect(ctx.destination)
-  osc.start(at)
-  osc.stop(at + length)
+/** Durée du glissement d'une pièce (.piece.slide dans styles.css) : le son part à son arrivée. */
+const SLIDE = 0.18
+
+let ctx: AudioContext | undefined
+let loading: Promise<void> | undefined
+const buffers = new Map<Sound, AudioBuffer>()
+
+/**
+ * Les navigateurs n'autorisent le son qu'après un toucher : au premier toucher, on crée le lecteur
+ * puis on charge et décode les 5 sons une fois pour toutes. Ensuite, chaque son part sans délai.
+ */
+export function prepareSounds() {
+  const unlock = () => {
+    try {
+      ctx ??= new AudioContext()
+      // Safari met le lecteur en pause quand l'application passe en arrière-plan : on le relance.
+      if (ctx.state !== 'running') void ctx.resume().catch(() => {})
+      loading ??= load(ctx)
+    } catch {
+      // Le son n'est jamais indispensable.
+    }
+  }
+  addEventListener('pointerdown', unlock, { capture: true, passive: true })
+  addEventListener('keydown', unlock, { capture: true, passive: true })
 }
+
+async function load(audio: AudioContext) {
+  await Promise.all(
+    SOUNDS.map(async (name) => {
+      try {
+        const response = await fetch(`${import.meta.env.BASE_URL}sons/${name}.mp3`)
+        buffers.set(name, await audio.decodeAudioData(await response.arrayBuffer()))
+      } catch {
+        // Un son manquant reste muet, sans gêner le reste.
+      }
+    }),
+  )
+}
+
+/** Joue un son, en respectant le réglage « Sons ». `delay` en secondes. */
+export function play(sound: Sound, delay = 0) {
+  if (!getState().settings.sound || !ctx) return
+  const buffer = buffers.get(sound)
+  if (!buffer) return
+  try {
+    if (ctx.state !== 'running') void ctx.resume().catch(() => {})
+    const source = ctx.createBufferSource()
+    source.buffer = buffer
+    source.connect(ctx.destination)
+    source.start(ctx.currentTime + delay)
+  } catch {
+    // Le son n'est jamais indispensable.
+  }
+}
+
+/** Son d'un coup, selon sa notation : l'échec passe avant la prise ; roque et promotion font un coup simple. */
+export const moveSound = (san: string): Sound => (/[+#]/.test(san) ? 'check' : san.includes('x') ? 'capture' : 'move')
+
+/** Son du coup joué de `from` à `to` dans la position `fen`. */
+export function soundOf(fen: string, from: string, to: string): Sound {
+  try {
+    return moveSound(new Chess(fen).move({ from, to, promotion: 'q' }).san)
+  } catch {
+    return 'move'
+  }
+}
+
+/**
+ * Délai avant le son d'un coup : la pièce glisse jusqu'à sa case, sauf si on l'y a posée au doigt
+ * ou si les animations sont réduites.
+ */
+export function arrival(dropped = false) {
+  if (dropped || matchMedia('(prefers-reduced-motion: reduce)').matches) return 0
+  return SLIDE
+}
+
+/** Fin de variante : « good » si elle est finie sans faute ou maîtrisée, sinon rien. */
+export const finishSound = (errors: number, level: number, masteredLevel: number): Sound | undefined =>
+  errors === 0 || level >= masteredLevel ? 'good' : undefined
 
 /** Petite vibration, si le téléphone le permet (Safari sur iPhone ne le permet pas). */
 export function feel(kind: 'good' | 'wrong' | 'level') {
   if (!getState().settings.vibrate || !navigator.vibrate) return
   if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return
   navigator.vibrate({ good: 12, wrong: 30, level: [20, 40, 20] }[kind])
-}
-
-/** Son d'un coup joué, selon sa notation : prise, échec ou coup simple. */
-export const moveSound = (san: string) => (/[+#]/.test(san) ? 'check' : san.includes('x') ? 'capture' : 'move')
-
-export function play(sound: 'move' | 'capture' | 'check' | 'good' | 'wrong' | 'done' | 'level') {
-  if (!getState().settings.sound) return
-  // Avant le premier toucher, les navigateurs interdisent le son.
-  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return
-  try {
-    ctx ??= new AudioContext()
-    if (ctx.state !== 'running') void ctx.resume().catch(() => {})
-    if (sound === 'move') tone(210, 0, 0.09, 'triangle', 0.35)
-    if (sound === 'wrong') {
-      tone(170, 0, 0.12, 'sine', 0.3)
-      tone(130, 0.1, 0.18, 'sine', 0.3)
-    }
-    if (sound === 'capture') {
-      tone(150, 0, 0.07, 'triangle', 0.4)
-      tone(95, 0.03, 0.1, 'sine', 0.35)
-    }
-    if (sound === 'check') {
-      tone(523, 0, 0.08, 'triangle', 0.22)
-      tone(392, 0.08, 0.12, 'triangle', 0.22)
-    }
-    if (sound === 'good') {
-      tone(587, 0, 0.07, 'sine', 0.14)
-      tone(880, 0.06, 0.12, 'sine', 0.12)
-    }
-    if (sound === 'level') {
-      tone(392, 0, 0.16, 'triangle', 0.2)
-      tone(523, 0.12, 0.16, 'triangle', 0.2)
-      tone(659, 0.24, 0.16, 'triangle', 0.2)
-      tone(1047, 0.36, 0.5, 'triangle', 0.18)
-    }
-    if (sound === 'done') {
-      tone(392, 0, 0.18, 'triangle', 0.22)
-      tone(523, 0.12, 0.18, 'triangle', 0.22)
-      tone(659, 0.24, 0.32, 'triangle', 0.22)
-    }
-  } catch {
-    // Le son n'est jamais indispensable.
-  }
 }

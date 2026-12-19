@@ -3,6 +3,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { registerSW } from 'virtual:pwa-register'
 import { App } from './App'
+import { prepareSounds } from './lib/sound'
 import { load, setUpdate } from './lib/store'
 import '@fontsource/nunito/latin-500.css'
 import '@fontsource/nunito/latin-700.css'
@@ -22,3 +23,4 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 )
 void load()
+prepareSounds()

@@ -9,7 +9,7 @@ import {
   type Puzzle, type Theme,
 } from '../lib/puzzles'
 import { goBack, navigate } from '../lib/router'
-import { feel, moveSound, play } from '../lib/sound'
+import { arrival, feel, moveSound, play, soundOf } from '../lib/sound'
 import { changeProgress, getState, useStore } from '../lib/store'
 
 export default function Tactics({ page, theme }: { page: 'home' | 'play'; theme?: string }) {
@@ -104,7 +104,7 @@ function Play({ puzzle, theme, onNext }: { puzzle: Puzzle; theme?: Theme; onNext
     const next = opponentMoves(a)
     setA(next)
     const move = next.played.at(-1)
-    play(move ? moveSound(move.san) : 'move')
+    if (move) play(moveSound(move.san), arrival())
   }
 
   useEffect(() => {
@@ -114,9 +114,9 @@ function Play({ puzzle, theme, onNext }: { puzzle: Puzzle; theme?: Theme; onNext
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [a, auto])
 
-  function onMove(from: string, to: string) {
+  function onMove(from: string, to: string, dropped: boolean) {
     const { attempt, result } = tryMove(a, from, to)
-    if (result === 'illegal') return
+    if (result === 'illegal') return void play('wrong')
     setA(attempt)
     setEvent((n) => n + 1)
     if (result === 'wrong') {
@@ -128,7 +128,7 @@ function Play({ puzzle, theme, onNext }: { puzzle: Puzzle; theme?: Theme; onNext
     }
     setRejected(undefined)
     setGood(to)
-    play(attempt.awaiting === 'done' ? 'done' : 'good')
+    play(soundOf(a.fens.at(-1)!, from, to), arrival(dropped))
     feel('good')
     if (attempt.awaiting === 'done') {
       const today = toDay()
@@ -178,6 +178,7 @@ function Play({ puzzle, theme, onNext }: { puzzle: Puzzle; theme?: Theme; onNext
         rejected={rejected}
         good={good}
         onMove={onMove}
+        onIllegal={() => play('wrong')}
       />
       <main className="panel">
         <Coach stage={progress.stage} mood={mood} anim={anim} animKey={event} good={done && a.errors === 0}>

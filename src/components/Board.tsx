@@ -49,10 +49,13 @@ interface Props {
   rejected?: Move & { n: number; kind: 'wrong' | 'other' }
   /** Case d'arrivée d'un bon coup : éclat vert. */
   good?: string
-  onMove?: (from: string, to: string) => void
+  /** `dropped` : la pièce a été posée au doigt, sans glisser jusqu'à sa case. */
+  onMove?: (from: string, to: string, dropped: boolean) => void
+  /** Coup impossible tenté : case d'arrivée interdite pour la pièce choisie. */
+  onIllegal?: () => void
 }
 
-export function Board({ fen, side = 'b', lastMove, animate = true, interactive = false, hintFrom, hintTo, rejected, good, onMove }: Props) {
+export function Board({ fen, side = 'b', lastMove, animate = true, interactive = false, hintFrom, hintTo, rejected, good, onMove, onIllegal }: Props) {
   const squares = VIEW[side]
   const pieces = useMemo(() => parseFen(fen), [fen])
   const isMine = (code: PieceCode | undefined) => !!code && isBlackPiece(code) === (side === 'b')
@@ -85,9 +88,12 @@ export function Board({ fen, side = 'b', lastMove, animate = true, interactive =
     if (!interactive) return
     if (selected && targets.has(square)) {
       select(null)
-      onMove?.(selected, square)
+      onMove?.(selected, square, false)
     } else if (isMine(pieces[square]) && square !== selected) select(square)
-    else select(null)
+    else {
+      if (selected && square !== selected) onIllegal?.()
+      select(null)
+    }
   }
 
   function squareAt(x: number, y: number): string | null {
@@ -138,8 +144,8 @@ export function Board({ fen, side = 'b', lastMove, animate = true, interactive =
     select(null)
     if (to && targets.has(to)) {
       setDropped(d.square + to)
-      onMove?.(d.square, to)
-    }
+      onMove?.(d.square, to, true)
+    } else if (to) onIllegal?.()
   }
 
   function onKeyDown(e: KeyboardEvent) {

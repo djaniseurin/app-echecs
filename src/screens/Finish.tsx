@@ -65,7 +65,7 @@ export function Finish({ line, errors, outcome, primary, secondary }: {
           onClick={() => {
             if (!grew) return primary.action()
             setShowStage(true)
-            play('level')
+            play('good')
             feel('level')
           }}
         >

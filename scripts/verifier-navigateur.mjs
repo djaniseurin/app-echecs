@@ -8,7 +8,7 @@ import { extname, join } from 'node:path'
 import { chromium } from 'playwright-core'
 
 const BASE = '/app-echecs/'
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' }
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.mp3': 'audio/mpeg' }
 const data = JSON.parse(readFileSync('src/data/repertoire.json', 'utf8'))
 const puzzles = JSON.parse(readFileSync('src/data/puzzles.json', 'utf8'))
 const shots = process.env.CAPTURES
@@ -34,6 +34,31 @@ const context = await browser.newContext({
   viewport: { width: 360, height: 740 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'fr-FR', colorScheme: 'light',
 })
 context.setDefaultTimeout(6000)
+// Écoute des sons : chaque son joué est noté dans window.__sons, avec son nom et son délai (en secondes).
+await context.addInitScript(() => {
+  window.__sons = []
+  const names = new WeakMap()
+  const read = Response.prototype.arrayBuffer
+  Response.prototype.arrayBuffer = async function () {
+    const bytes = await read.call(this)
+    const match = this.url.match(/sons\/(\w+)\.mp3$/)
+    if (match) names.set(bytes, match[1])
+    return bytes
+  }
+  const decode = BaseAudioContext.prototype.decodeAudioData
+  BaseAudioContext.prototype.decodeAudioData = async function (bytes, ...rest) {
+    const name = names.get(bytes)
+    const buffer = await decode.call(this, bytes, ...rest)
+    if (name) names.set(buffer, name)
+    return buffer
+  }
+  const start = AudioBufferSourceNode.prototype.start
+  AudioBufferSourceNode.prototype.start = function (when = 0, ...rest) {
+    window.__sons.push({ son: names.get(this.buffer), delai: Math.round((when - this.context.currentTime) * 100) / 100 })
+    return start.call(this, when, ...rest)
+  }
+})
+const sounds = () => page.evaluate(() => window.__sons.splice(0))
 const page = await context.newPage()
 const problems = []
 const foreign = []
@@ -216,6 +241,7 @@ await check('« Réviser aujourd’hui » présente la nouvelle variante, coup p
 })
 
 await check('une variante complète se joue au toucher', async () => {
+  await sounds()
   await button("M'entraîner").tap()
   await myTurn()
   await page.waitForTimeout(450)
@@ -262,6 +288,27 @@ await check('une variante complète se joue au toucher', async () => {
   assert.match(await name('g6'), /indice/)
   await shot('indice')
   for (let i = 9; i < dragon.length; i += 2) await tapMove(dragon[i])
+})
+
+await check('les sons : coup, prise, erreur, au bon moment, hors connexion', async () => {
+  await page.waitForTimeout(400)
+  const heard = await sounds()
+  const names = heard.map((s) => s.son)
+  // Les 5 sons ont été chargés depuis le cache, sans connexion : aucun son sans nom.
+  assert.ok(!names.includes(undefined), JSON.stringify(heard))
+  // ...Nh6 et ...h5 hors répertoire, ...a6 d'une autre variante : trois erreurs.
+  assert.equal(names.filter((n) => n === 'wrong').length, 3, JSON.stringify(heard))
+  // 3...cxd4, posé au doigt : la pièce est déjà sur sa case, le son part tout de suite.
+  // 4.Nxd4, joué par l'application : la pièce glisse, le son part à son arrivée (0,18 s).
+  // (L'horloge audio avance par petits pas : on admet 0,02 s d'écart.)
+  const near = (value, target) => Math.abs(value - target) <= 0.02
+  const captures = heard.filter((s) => s.son === 'capture')
+  assert.ok(captures.length === 2 && near(captures[0].delai, 0) && near(captures[1].delai, 0.18), JSON.stringify(captures))
+  // Les coups simples touchés ou joués par l'application sonnent aussi à l'arrivée de la pièce.
+  assert.ok(heard.filter((s) => s.son === 'move').every((s) => near(s.delai, 0.18)), JSON.stringify(heard))
+  // Variante finie avec des erreurs, pas encore maîtrisée : pas de son de réussite.
+  assert.ok(!names.includes('good'))
+  assert.ok(names.every((n) => ['move', 'capture', 'check', 'wrong'].includes(n)))
 })
 
 await check('seuls les coups ratés sont rejoués, puis le résultat est juste', async () => {
@@ -464,6 +511,14 @@ await check('une variante avec les blancs se joue au toucher, échiquier côté 
   await page.getByRole('link', { name: new RegExp(`^${ruy.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')},`) }).tap()
   await button("M'entraîner").tap()
   await page.getByText('Tu joues les blancs. À toi de commencer.').waitFor()
+  // Coup impossible (e2-e5) : son d'erreur, et la pièce reste à sa place.
+  await sounds()
+  await myTurn()
+  await sq('e2').tap()
+  await sq('e5').tap()
+  await page.waitForTimeout(100)
+  assert.deepEqual((await sounds()).map((s) => s.son), ['wrong'])
+  assert.match(await name('e2'), /pion blanc/)
   // Vu côté blanc : a8 en haut à gauche, h1 en bas à droite.
   assert.equal(await page.locator('[data-square]').first().getAttribute('data-square'), 'a8')
   assert.equal(await page.locator('[data-square]').last().getAttribute('data-square'), 'h1')
@@ -477,6 +532,31 @@ await check('une variante avec les blancs se joue au toucher, échiquier côté 
   await page.getByRole('heading', { name: 'Sans faute' }).waitFor()
   await page.getByText(ruy.name, { exact: true }).waitFor()
   await shot('blancs-fin')
+  // Variante sans faute : la réussite sonne une seule fois, à la fin.
+  const heard = (await sounds()).map((s) => s.son)
+  assert.equal(heard.filter((n) => n === 'good').length, 1, heard.join(' '))
+  assert.equal(heard.at(-1), 'good')
+  assert.ok(!heard.includes('wrong'))
+})
+
+await check('le réglage « Son » coupe tous les sons', async () => {
+  await page.evaluate(() => { location.hash = '/reglages' })
+  const sons = page.getByRole('switch', { name: 'Son', exact: true })
+  await sons.waitFor()
+  assert.equal(await sons.isChecked(), true)
+  await sons.tap()
+  assert.equal(await sons.isChecked(), false)
+  await sounds()
+  await page.evaluate((id) => { location.hash = '/apprendre/' + id }, 'sic-dra')
+  for (let i = 0; i < 6; i++) await button('Coup suivant').tap()
+  await page.evaluate(() => { location.hash = '/reglages' })
+  await page.getByRole('switch', { name: 'Son', exact: true }).tap()
+  assert.deepEqual(await sounds(), [])
+  // Réactivé : le coup suivant sonne de nouveau.
+  await page.evaluate((id) => { location.hash = '/apprendre/' + id }, 'sic-dra')
+  await button('Coup suivant').tap()
+  await page.waitForTimeout(100)
+  assert.deepEqual((await sounds()).map((s) => s.son), ['move'])
 })
 
 await check('les ouvertures à travailler et le nombre de nouvelles variantes se règlent', async () => {

@@ -3,7 +3,8 @@ import { Icon, type Anim, type Mood } from '../components/art'
 import { Board } from '../components/Board'
 import { Coach, Header } from '../components/ui'
 import { isMine, moveLabel, myMoves, type Line } from '../lib/repertoire'
-import { feel, moveSound, play } from '../lib/sound'
+import { arrival, feel, finishSound, moveSound, play, soundOf } from '../lib/sound'
+import { MASTERED_LEVEL } from '../lib/progress'
 import { saveResult, useStore } from '../lib/store'
 import { advance, askHint, playMine, startTraining, type Training } from '../lib/training'
 import { Finish } from './Finish'
@@ -44,8 +45,10 @@ export function Train({ line, parent, secret = false, onFinish, finishLabel, onN
     setT(next)
     setRejected(undefined)
     setGood(undefined)
-    if (next.phase === 'done') play('done')
-    else if (next.ply > t.ply) play(moveSound(line.plies[next.ply - 1].san))
+    if (next.phase === 'done') {
+      const sound = finishSound(next.errors, outcome?.after.level ?? 0, MASTERED_LEVEL)
+      if (sound) play(sound)
+    } else if (next.ply > t.ply) play(moveSound(line.plies[next.ply - 1].san), arrival())
   }
 
   useEffect(() => {
@@ -55,15 +58,15 @@ export function Train({ line, parent, secret = false, onFinish, finishLabel, onN
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [t, auto])
 
-  function onMove(from: string, to: string) {
+  function onMove(from: string, to: string, dropped: boolean) {
     const { training, result } = playMine(t, from, to)
-    if (result === 'illegal') return
+    if (result === 'illegal') return void play('wrong')
     setT(training)
     setEvent((n) => n + 1)
     if (result === 'good') {
       setRejected(undefined)
       setGood(to)
-      play('good')
+      play(soundOf(line.fens[t.ply], from, to), arrival(dropped))
       feel('good')
       // Enregistré dès la fin de la variante, même si tu quittes avant de rejouer tes erreurs.
       if (training.phase === 'main' && training.ply === line.plies.length) {
@@ -72,10 +75,9 @@ export function Train({ line, parent, secret = false, onFinish, finishLabel, onN
     } else {
       setGood(undefined)
       setRejected((r) => ({ from, to, n: (r?.n ?? 0) + 1, kind: result }))
-      if (result === 'wrong') {
-        play('wrong')
-        feel('wrong')
-      }
+      // Coup hors répertoire, qu'il vienne d'une autre de tes ouvertures ou non.
+      play('wrong')
+      if (result === 'wrong') feel('wrong')
     }
   }
 
@@ -143,6 +145,7 @@ export function Train({ line, parent, secret = false, onFinish, finishLabel, onN
         rejected={rejected}
         good={good}
         onMove={onMove}
+        onIllegal={() => play('wrong')}
       />
       <main className="panel">
         <Coach stage={progress.stage} mood={mood} anim={anim} animKey={event} good={justPlayed && !t.notice}>

@@ -70,7 +70,7 @@ export default defineConfig({
       workbox: {
         // Nom de cache unique : d'autres sites partagent la même origine.
         cacheId: 'ouvertures-echecs-entrainement',
-        globPatterns: ['**/*.{html,js,css,svg,png,woff2}'],
+        globPatterns: ['**/*.{html,js,css,svg,png,woff2,mp3}'],
         cleanupOutdatedCaches: true,
       },
     }),

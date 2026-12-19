@@ -3,7 +3,7 @@ import { Icon } from '../components/art'
 import { Board } from '../components/Board'
 import { Coach, Header } from '../components/ui'
 import { isBlackPly, moveLabel, type Line } from '../lib/repertoire'
-import { moveSound, play } from '../lib/sound'
+import { arrival, moveSound, play } from '../lib/sound'
 import { useStore } from '../lib/store'
 
 export function Learn({ line, parent, isNew = false, onTrain }: {
@@ -23,7 +23,8 @@ export function Learn({ line, parent, isNew = false, onTrain }: {
     const next = Math.min(last, Math.max(0, to))
     if (next === ply) return
     setView({ ply: next, forward: next === ply + 1 })
-    play(next > ply ? moveSound(line.plies[next - 1].san) : 'move')
+    // Un coup en avant glisse puis sonne ; revenir en arrière ou sauter ne joue aucun coup, donc aucun son.
+    if (next === ply + 1) play(moveSound(line.plies[next - 1].san), arrival())
   }
 
   // Le coup affiché reste visible dans la bande des coups.
