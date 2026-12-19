@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Dragon, Icon, type IconName } from '../components/art'
+import { Soutien } from '../components/Soutien'
 import { Header, plural } from '../components/ui'
 import { exportProgress, importProgress } from '../lib/backup'
 import { toDay } from '../lib/dates'
@@ -207,6 +208,8 @@ export function Settings() {
           </button>
           <p role="status" className={message?.bad ? 'status bad' : 'status'}>{message?.text}</p>
         </section>
+
+        <Soutien />
       </main>
 
       <dialog ref={dialog} onClose={() => setQuestion(undefined)} aria-labelledby="question">

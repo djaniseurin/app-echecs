@@ -559,6 +559,28 @@ await check('le réglage « Son » coupe tous les sons', async () => {
   assert.deepEqual((await sounds()).map((s) => s.son), ['move'])
 })
 
+await check('le bouton de don est en bas des réglages, et nulle part ailleurs', async () => {
+  // Absent de l'écran d'entraînement.
+  await page.evaluate((id) => { location.hash = '/entrainer/' + id }, 'sic-dra')
+  await page.locator('.board').waitFor()
+  assert.equal(await page.getByText('Soutenir Dragonnet').count(), 0)
+  await page.evaluate(() => { location.hash = '/reglages' })
+  const lien = page.getByRole('link', { name: /Soutenir Dragonnet/ })
+  await lien.waitFor()
+  assert.equal(await lien.getAttribute('href'), 'https://ko-fi.com/djaniseurin')
+  assert.equal(await lien.getAttribute('target'), '_blank')
+  assert.equal(await lien.getAttribute('rel'), 'noopener noreferrer')
+  await page.getByText("Dragonnet est gratuite et sans pub. Si elle t'aide, tu peux m'offrir un petit don.").waitFor()
+  assert.match(await page.locator('.soutien').innerText(), /Version \d+\.\d+\.\d+/)
+  // Le dernier élément de l'écran Réglages.
+  assert.equal(await page.locator('.soutien').evaluate((e) => !e.nextElementSibling), true)
+  const box = await lien.boundingBox()
+  assert.ok(box.height >= 44, `bouton haut de ${box.height} px`)
+  await lien.scrollIntoViewIfNeeded()
+  await layoutOk()
+  await shot('soutien')
+})
+
 await check('les ouvertures à travailler et le nombre de nouvelles variantes se règlent', async () => {
   await page.evaluate(() => { location.hash = '/reglages' })
   const box = page.getByRole('checkbox', { name: "Queen's Gambit", exact: true })
