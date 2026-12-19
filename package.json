@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:navigateur": "npm run build && node scripts/verifier-navigateur.mjs",
+    "icones": "node scripts/icones.mjs",
     "icones-android": "node scripts/icones-android.mjs"
   },
   "dependencies": {

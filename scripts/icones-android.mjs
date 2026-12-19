@@ -3,7 +3,7 @@
 //
 // 1. @capacitor/assets (MIT) génère les icônes et splash.png pour toutes les densités.
 // 2. Les deux couches de l'icône adaptative sont refaites en pleine résolution (108 dp) :
-//    icon-foreground.png est dessiné pour toute la surface de 108 dp (le dragon tient dans la zone sûre).
+//    icon-foreground.png (fait par npm run icones) couvre les 108 dp ; le cercle du logo tient dans la zone sûre.
 //    @capacitor/assets les réduit à 48 dp et les agrandit avec une marge, ce qui rend l'icône floue et petite.
 // 3. L'œuf de l'écran de démarrage d'Android 12 et plus est copié pour chaque densité, agrandi de ZOOM_OEUF
 //    autour de son centre : filmé sur un téléphone (Android 17), android-splash-oeuf.png tel quel donnait
