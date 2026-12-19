@@ -1,6 +1,8 @@
-# Mes ouvertures
+# Dragonnet
 
-Application d'entraînement aux ouvertures d'échecs avec les noirs, avec 1 000 exercices de tactique. Elle fonctionne sans connexion et garde la progression sur le téléphone.
+**Dragonnet : tes ouvertures d'échecs.** Application d'entraînement aux ouvertures d'échecs, avec les noirs et avec les blancs, et 1 000 exercices de tactique. Elle fonctionne sans connexion et garde la progression sur le téléphone. Son écran d'accueil s'appelle toujours « Mes ouvertures ».
+
+Elle existe en deux versions : la version web (à installer depuis le navigateur) et une application Android, faite avec Capacitor.
 
 ## Commandes
 
@@ -13,6 +15,7 @@ Application d'entraînement aux ouvertures d'échecs avec les noirs, avec 1 000 
 | `npm test` | Vérifie les données et les règles de révision. |
 | `npm run test:navigateur` | Teste la version de production dans Chrome, sans connexion. |
 | `npm run build` | Fabrique la version à publier, dans `dist`. |
+| `npm run icones-android` | Refait les icônes et l'écran de démarrage Android depuis `assets/`. |
 
 ## Publier sur GitHub Pages
 
@@ -41,6 +44,27 @@ Pour publier une modification ensuite : `git add .`, `git commit -m "Ce que j'ai
 
 Ouvre ensuite l'icône une première fois avec la connexion. Après cela, elle marche en mode avion. Sur iPhone, installe l'application **avant** de t'entraîner : elle ne partage pas sa progression avec l'onglet Safari.
 
+## Application Android
+
+L'identifiant de l'application est `io.github.djaniseurin.dragonnet` (dans `capacitor.config.ts`). **Ne le change jamais** : le téléphone verrait une autre application, et la progression serait perdue.
+
+La première fois, installe Java et les outils Android :
+`brew install openjdk@21` puis `brew install --cask android-commandlinetools`
+
+Puis, à chaque nouvelle version :
+1. `npm run build` puis `npx cap sync android` : copie la version web dans le projet Android.
+2. `cd android` puis `JAVA_HOME=/opt/homebrew/opt/openjdk@21 ANDROID_HOME=/opt/homebrew/share/android-commandlinetools ./gradlew assembleDebug` : fabrique `android/app/build/outputs/apk/debug/app-debug.apk`.
+3. Téléphone branché en USB, avec le « Débogage USB » activé dans les options pour les développeurs :
+   `/opt/homebrew/share/android-commandlinetools/platform-tools/adb install -r app/build/outputs/apk/debug/app-debug.apk`
+
+L'application Android garde sa progression à part de la version web. Pour passer de l'une à l'autre : Réglages, « Exporter ma progression », puis « Importer un fichier » dans l'autre.
+
+**Icône et démarrage** : les fichiers sources sont dans `assets/`. `npm run icones-android` génère les icônes avec `@capacitor/assets`, puis refait l'icône adaptative en pleine résolution (fond `#2d3187`) et copie l'œuf de l'écran de démarrage d'Android 12 et plus (`android-splash-oeuf.png`). Les anciens Android affichent `splash.png`.
+
+**Passage sans saut** (Android 12 et plus) : dès la première image, `MainActivity.java` pose par-dessus la page un calque avec le même œuf, à la même place (`res/drawable/fond_oeuf.xml`). La page se dessine dessous ; quand le splash animé est à l'écran, il appelle `Demarrage.pret()` (`DemarragePlugin.java`) et le calque disparaît d'un coup.
+
+**Splash animé** : `src/screens/Splash.tsx` affiche un bébé dragon qui sort de son œuf, une fois par lancement, puis un fondu de 0,3 s vers l'accueil. Un toucher le passe ; avec les animations réduites, l'image finale reste 0,6 s. Le dessin et le CSS viennent tels quels de `splash-eclosion.html` : `node scripts/extraire-splash.mjs splash-eclosion.html` les recopie dans `src/splash/` (seuls changements : les noms d'animation reçoivent le préfixe `sp-`, pour ne pas se mélanger avec ceux du kit, et la police devient Nunito).
+
 ## Ajouter une variante
 
 Dans `src/data/repertoire.json`, ajoute un bloc à la fin de la liste, avec une virgule après le bloc précédent :
@@ -66,12 +90,12 @@ Ajoute-la dans `src/data/ouvertures.json` (avec `side` : `black` ou `white`, et 
 
 ## Licences
 
-Bibliothèques incluses dans l'application : React (MIT), chess.js (BSD-2-Clause), Workbox (MIT). 
+Bibliothèques incluses dans l'application : React (MIT), chess.js (BSD-2-Clause), Workbox (MIT), Capacitor (MIT), AndroidX Core SplashScreen (Apache-2.0). Outils : `@capacitor/assets` (MIT), `sharp` (Apache-2.0).
 
 **Pièces** : police Chess Merida d'Armando Hernandez Marroquin (1998, publiée en « freeware »), dans la version [Chess Merida Unicode](https://github.com/xeyownt/chess_merida_unicode) de Michaël Peeters (Unlicense). Les contours de cette version ont été convertis en SVG dans `src/data/pieces.json`. La version de Lichess, sous GPL, n'est pas utilisée.
 
 **Exercices** : 1 000 puzzles de la [base de Lichess](https://database.lichess.org/#puzzles), placée dans le domaine public (CC0). `scripts/choisir-puzzles.mjs` refait la sélection.
 
-**Polices** : Rozha One (titres) et Hind (texte), via `@fontsource`, sous licence SIL Open Font License 1.1. Elles sont incluses dans l'application, rien n'est chargé depuis Internet. L'OFL autorise l'usage et la redistribution dans une application, y compris commerciale ; elle interdit seulement de vendre les polices seules.
+**Police** : Nunito, seule police de l'application (titres en 900, boutons, libellés et coups en 700, textes en 500), via `@fontsource/nunito`, sous-ensemble latin, sous licence SIL Open Font License 1.1. Elle est incluse dans l'application, rien n'est chargé depuis Internet. L'OFL autorise l'usage et la redistribution dans une application, y compris commerciale ; elle interdit seulement de vendre la police seule.
 
-**Dessins** : le dragon Najdorf, les lieux de la Sicilian, de la King's Indian et de la Tactique, et les icônes viennent du kit de design « Mes ouvertures ». Les 8 autres lieux sont dessinés par `scripts/dessiner-lieux.mjs`, dans le même style. `node scripts/extraire-dessins.mjs kit-design-mes-ouvertures.html` les recopie tels quels dans `src/art/`, avec les décors des cartes (`src/art/cartes.json`).
+**Dessins** : le dragon Najdorf, les lieux de la Sicilian, de la King's Indian et de la Tactique, et les icônes viennent du kit de design « Mes ouvertures ». Le logo Dragonnet et le splash animé viennent de `logo-et-splash` (fichiers sources dans `assets/`). Les 8 autres lieux sont dessinés par `scripts/dessiner-lieux.mjs`, dans le même style. `node scripts/extraire-dessins.mjs kit-design-mes-ouvertures.html` les recopie tels quels dans `src/art/`, avec les décors des cartes (`src/art/cartes.json`).

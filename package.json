@@ -9,21 +9,25 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:navigateur": "npm run build && node scripts/verifier-navigateur.mjs",
-    "icones": "node scripts/generer-icones.mjs"
+    "icones-android": "node scripts/icones-android.mjs"
   },
   "dependencies": {
-    "@fontsource/hind": "^5.3.1",
-    "@fontsource/rozha-one": "^5.3.1",
+    "@capacitor/core": "^9.2.0",
+    "@fontsource/nunito": "^5.3.1",
     "chess.js": "^1.4.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.2.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "playwright-core": "^1.66.0",
+    "sharp": "^0.35.6",
     "typescript": "^7.0.2",
     "vite": "^8.4.4",
     "vite-plugin-pwa": "^2.0.0",

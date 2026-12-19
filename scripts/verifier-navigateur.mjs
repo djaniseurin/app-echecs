@@ -144,6 +144,62 @@ await check("s'ouvre sans connexion", async () => {
   await shot('accueil')
 })
 
+await check("le splash s'affiche une fois par lancement, un toucher le passe", async () => {
+  const splash = page.locator('.splash')
+  const gone = async () => {
+    const start = Date.now()
+    await splash.waitFor({ state: 'detached', timeout: 5000 })
+    return Date.now() - start
+  }
+  // Fin naturelle : animation (2,45 s) puis fondu (0,3 s).
+  await page.reload()
+  await splash.waitFor()
+  assert.equal(await page.title(), 'Dragonnet')
+  assert.equal(await splash.getByRole('heading', { name: 'Dragonnet' }).count(), 1)
+  assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(45, 49, 135)')
+  await shot('splash')
+  const natural = await gone()
+  assert.ok(natural > 2000 && natural < 3800, `durée ${natural} ms`)
+  await page.getByRole('heading', { name: 'Mes ouvertures' }).waitFor()
+  // Pas de nouveau splash en changeant d'écran : seulement au lancement suivant.
+  await page.getByRole('link', { name: 'Réglages' }).tap()
+  await page.getByRole('heading', { name: 'Réglages' }).waitFor()
+  await page.goBack()
+  await page.getByRole('heading', { name: 'Mes ouvertures' }).waitFor()
+  assert.equal(await splash.count(), 0)
+  // Un toucher passe le splash : seul le fondu de 0,3 s reste.
+  await page.reload()
+  await splash.waitFor()
+  await page.waitForTimeout(300)
+  // Durée mesurée dans la page, du toucher à la disparition du splash.
+  const timing = page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        let touched = 0
+        addEventListener('pointerdown', () => (touched = performance.now()), { capture: true, once: true })
+        new MutationObserver((_, observer) => {
+          if (touched && !document.querySelector('.splash')) {
+            observer.disconnect()
+            resolve(performance.now() - touched)
+          }
+        }).observe(document.body, { childList: true, subtree: true })
+      }),
+  )
+  await splash.tap()
+  const tapped = await timing
+  assert.ok(tapped < 500, `toucher : ${Math.round(tapped)} ms`)
+  // Animations réduites : l'image finale 0,6 s, sans animation.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.reload()
+  await splash.waitFor()
+  assert.equal(await page.locator('.sp .naissance').evaluate((e) => getComputedStyle(e).animationName), 'none')
+  assert.equal(await page.locator('.splash h1').evaluate((e) => getComputedStyle(e).opacity), '1')
+  const reduced = await gone()
+  assert.ok(reduced > 400 && reduced < 1200, `animations réduites : ${reduced} ms`)
+  await page.emulateMedia({ reducedMotion: null })
+  await page.getByRole('heading', { name: 'Mes ouvertures' }).waitFor()
+})
+
 const dragon = squares('sic-dra')
 await check('« Réviser aujourd’hui » présente la nouvelle variante, coup par coup', async () => {
   await page.getByRole('button', { name: /Réviser aujourd'hui/ }).tap()

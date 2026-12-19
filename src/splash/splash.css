@@ -1,0 +1,39 @@
+/* Recopié de splash-eclosion.html (style splash-css). Seul changement : animations préfixées « sp- ». */
+.splash{position:fixed;inset:0;background:#2d3187;overflow:hidden;touch-action:manipulation}
+.splash .sp{position:absolute;left:50%;top:50%;width:200px;height:200px;transform:translate(-50%,-55.5%);overflow:visible}
+.splash h1,.splash p{position:absolute;left:0;right:0;margin:0;text-align:center;animation:sp-titre .5s ease-out 1.75s both}
+.splash h1{top:calc(50% + 92px);font:900 46px/1.1 Nunito,system-ui,sans-serif;color:#fff7e6;letter-spacing:-.5px;text-shadow:0 4px 0 #1a1d5c}
+.splash p{top:calc(50% + 148px);font:700 18px/1.3 Nunito,system-ui,sans-serif;color:#c9ccf7;animation-delay:1.9s}
+.sp *{transform-box:view-box}
+.sp .oeuf{transform-origin:100px 157px;opacity:0;animation:sp-balance .9s ease-in-out both,sp-cache .92s step-end both}
+.sp .fissure{stroke-dasharray:1;animation:sp-fissure .35s ease-in .5s both}
+.sp .w{animation:sp-montre .92s step-end both}
+.sp .haut{transform-origin:100px 80px;opacity:0;animation:sp-vol-haut .6s cubic-bezier(.2,.6,.4,1) .92s both}
+.sp .moitie{opacity:0;animation:sp-vol-g .6s cubic-bezier(.3,.5,.6,1) .92s both}
+.sp .moitie.g{transform-origin:76px 136px}.sp .moitie.d{transform-origin:124px 136px;animation-name:sp-vol-d}
+.sp .eclair{transform-origin:100px 112px;opacity:0;animation:sp-eclair .5s ease-out .92s both}
+.sp .naissance{transform-origin:100px 156px;animation:sp-naissance .8s cubic-bezier(.3,1.3,.5,1) .92s both}
+.sp .aile{animation:sp-battement .3s ease-in-out 1.5s 2}
+.sp .aile.g{transform-origin:72px 124px}.sp .aile.d{transform-origin:128px 124px;animation-name:sp-battement-d}
+.sp .queue{transform-origin:128px 150px;animation:sp-queue .6s ease-in-out 1.6s}
+.sp .joie{opacity:0;animation:sp-cache 2.1s step-end both}
+.sp .sourire{animation:sp-montre 2.1s step-end both}
+.sp .yeux{transform-box:fill-box;transform-origin:center;animation:sp-cligne 3.2s 2.8s infinite}
+.sp .eclats>*{transform-origin:center;transform-box:fill-box;animation:sp-eclat .45s cubic-bezier(.3,1.6,.5,1) both}
+.sp .eclats>:nth-child(1){animation-delay:1.4s}.sp .eclats>:nth-child(2){animation-delay:1.5s}.sp .eclats>:nth-child(3){animation-delay:1.6s}.sp .eclats>:nth-child(4){animation-delay:1.55s}.sp .eclats>:nth-child(5){animation-delay:1.45s}.sp .eclats>:nth-child(6){animation-delay:1.65s}
+@keyframes sp-balance{0%,100%{transform:none}15%{transform:rotate(-7deg)}35%{transform:rotate(7deg)}55%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+@keyframes sp-cache{0%{opacity:1}100%{opacity:0}}
+@keyframes sp-montre{0%{opacity:0}100%{opacity:1}}
+@keyframes sp-fissure{0%{stroke-dashoffset:1}100%{stroke-dashoffset:0}}
+@keyframes sp-vol-haut{0%{transform:none;opacity:1}70%{opacity:1}100%{transform:translate(-46px,-120px) rotate(-150deg);opacity:0}}
+@keyframes sp-vol-g{0%{transform:none;opacity:1}60%{opacity:1}100%{transform:translate(-62px,34px) rotate(-70deg);opacity:0}}
+@keyframes sp-vol-d{0%{transform:none;opacity:1}60%{opacity:1}100%{transform:translate(62px,34px) rotate(70deg);opacity:0}}
+@keyframes sp-eclair{0%{transform:scale(.35);opacity:1}100%{transform:scale(1.9);opacity:0}}
+@keyframes sp-naissance{0%{transform:scale(.45);opacity:0}8%{opacity:1}45%{transform:translateY(-26px) scale(1.06)}72%{transform:scale(1.04,.95)}100%{transform:none;opacity:1}}
+@keyframes sp-battement{0%,100%{transform:none}50%{transform:rotate(-24deg)}}
+@keyframes sp-battement-d{0%,100%{transform:none}50%{transform:rotate(24deg)}}
+@keyframes sp-queue{0%,100%{transform:none}30%{transform:rotate(-12deg)}65%{transform:rotate(10deg)}}
+@keyframes sp-cligne{0%,92%,100%{transform:none}96%{transform:scaleY(.12)}}
+@keyframes sp-eclat{0%{transform:scale(0);opacity:0}100%{transform:none;opacity:1}}
+@keyframes sp-titre{0%{opacity:0;transform:translateY(12px)}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.splash *{animation:none!important}}

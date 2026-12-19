@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Dragonnet</string>
+    <string name="title_activity_main">Dragonnet</string>
+    <string name="package_name">io.github.djaniseurin.dragonnet</string>
+    <string name="custom_url_scheme">io.github.djaniseurin.dragonnet</string>
+</resources>

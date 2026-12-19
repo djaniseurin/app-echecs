@@ -4,6 +4,7 @@ import { goBack, navigate, useRoute } from './lib/router'
 import { SPRITE } from './lib/art'
 import { useStore } from './lib/store'
 import { Onboarding } from './screens/Onboarding'
+import { Splash, splashShown } from './screens/Splash'
 import { Home } from './screens/Home'
 import { Learn } from './screens/Learn'
 import { OpeningPage } from './screens/OpeningPage'
@@ -20,10 +21,13 @@ export function App() {
   const { ready, settings, saveFailed, progress } = useStore()
   useTheme(settings.theme)
   const fresh = !Object.keys(progress.variants).length && !Object.keys(progress.puzzles).length
+  const [splash, setSplash] = useState(() => !splashShown())
   return (
     <>
       <svg className="sprite" aria-hidden="true" dangerouslySetInnerHTML={{ __html: SPRITE }} />
-      {ready && <Content showIntro={!settings.onboarded && fresh} saveFailed={saveFailed} />}
+      {/* L'application se prépare sous le splash, pour être prête au moment du fondu. */}
+      <div inert={splash || undefined}>{ready && <Content showIntro={!settings.onboarded && fresh} saveFailed={saveFailed} />}</div>
+      {splash && <Splash onDone={() => setSplash(false)} />}
     </>
   )
 }
