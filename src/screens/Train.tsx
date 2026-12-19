@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { Icon, type Anim, type Mood } from '../components/art'
 import { Board } from '../components/Board'
 import { Coach, Header } from '../components/ui'
-import { isBlackPly, moveLabel, type Line } from '../lib/repertoire'
+import { isMine, moveLabel, myMoves, type Line } from '../lib/repertoire'
 import { feel, moveSound, play } from '../lib/sound'
 import { saveResult, useStore } from '../lib/store'
-import { advance, askHint, playBlack, startTraining, type Training } from '../lib/training'
+import { advance, askHint, playMine, startTraining, type Training } from '../lib/training'
 import { Finish } from './Finish'
 
 /** Temps avant que l'application enchaîne seule. Toucher l'écran la fait enchaîner tout de suite. */
@@ -18,7 +18,7 @@ function pause(t: Training): number {
 export interface TrainProps {
   line: Line
   parent: string
-  /** Variante surprise : le nom et les commentaires de White restent cachés jusqu'à la fin. */
+  /** Variante surprise : le nom et les commentaires de l'adversaire restent cachés jusqu'à la fin. */
   secret?: boolean
   onFinish: () => void
   finishLabel: string
@@ -56,7 +56,7 @@ export function Train({ line, parent, secret = false, onFinish, finishLabel, onN
   }, [t, auto])
 
   function onMove(from: string, to: string) {
-    const { training, result } = playBlack(t, from, to)
+    const { training, result } = playMine(t, from, to)
     if (result === 'illegal') return
     setT(training)
     setEvent((n) => n + 1)
@@ -80,7 +80,7 @@ export function Train({ line, parent, secret = false, onFinish, finishLabel, onN
   }
 
   function onHint() {
-    // Le toucher qui vient de faire jouer White ne doit pas aussi coûter un indice.
+    // Le toucher qui vient de faire jouer l'adversaire ne doit pas aussi coûter un indice.
     if (performance.now() - advancedAt.current < 400) return
     setT(askHint(t))
     setRejected(undefined)
@@ -101,15 +101,17 @@ export function Train({ line, parent, secret = false, onFinish, finishLabel, onN
 
   const expected = line.plies[t.ply]
   const last = t.ply > 0 ? line.plies[t.ply - 1] : undefined
-  const blackMoves = line.plies.length / 2
-  const step = t.phase === 'replay' ? `${t.replayIndex + 1}/${t.missed.length}` : `${Math.floor(t.ply / 2)}/${blackMoves}`
+  const mineTotal = myMoves(line, line.plies.length)
+  const step = t.phase === 'replay' ? `${t.replayIndex + 1}/${t.missed.length}` : `${myMoves(line, t.ply)}/${mineTotal}`
+  const myTurn = t.awaiting === 'me'
+  const color = line.side === 'w' ? 'blancs' : 'noirs'
 
-  // Ton dernier coup puis la réponse de White : les deux commentaires restent lisibles.
-  const whiteIndex = t.awaiting === 'black' ? t.ply - 1 : -1
-  const blackIndex = t.awaiting === 'black' ? (t.phase === 'main' ? t.ply - 2 : -1) : t.ply - 1
-  const line1 = blackIndex >= 1 && isBlackPly(blackIndex) ? line.plies[blackIndex] : undefined
+  // Ton dernier coup puis la réponse de l'adversaire : les deux commentaires restent lisibles.
+  const opponentIndex = myTurn ? t.ply - 1 : -1
+  const myIndex = myTurn ? (t.phase === 'main' ? t.ply - 2 : -1) : t.ply - 1
+  const line1 = myIndex >= 0 && isMine(line, myIndex) ? line.plies[myIndex] : undefined
 
-  const justPlayed = t.awaiting === 'auto' && t.ply > 0 && isBlackPly(t.ply - 1)
+  const justPlayed = t.awaiting === 'auto' && t.ply > 0 && isMine(line, t.ply - 1)
   let mood: Mood = t.ply === 0 ? 'reflechit' : 'explique'
   let anim: Anim | undefined
   if (t.notice?.kind === 'wrong') [mood, anim] = ['oups', 'secoue']
@@ -134,9 +136,10 @@ export function Train({ line, parent, secret = false, onFinish, finishLabel, onN
       <Board
         fen={line.fens[t.ply]}
         lastMove={last}
-        interactive={t.awaiting === 'black'}
-        hintFrom={t.awaiting === 'black' && t.hint >= 1 ? expected.from : undefined}
-        hintTo={t.awaiting === 'black' && t.hint === 2 ? expected.to : undefined}
+        side={line.side}
+        interactive={myTurn}
+        hintFrom={myTurn && t.hint >= 1 ? expected.from : undefined}
+        hintTo={myTurn && t.hint === 2 ? expected.to : undefined}
         rejected={rejected}
         good={good}
         onMove={onMove}
@@ -144,22 +147,22 @@ export function Train({ line, parent, secret = false, onFinish, finishLabel, onN
       <main className="panel">
         <Coach stage={progress.stage} mood={mood} anim={anim} animKey={event} good={justPlayed && !t.notice}>
           {t.notice && <p className={`notice ${t.notice.kind}`}>{t.notice.text}</p>}
-          {t.ply === 0 && <p>White commence. Tu joues les noirs.</p>}
+          {t.ply === 0 && <p>{line.side === 'w' ? 'Tu joues les blancs. À toi de commencer.' : 'Les blancs commencent. Tu joues les noirs.'}</p>}
           {line1 && (
             <p>
-              <b>{moveLabel(blackIndex, line1.san)}</b> {line1.comment}
+              <b>{moveLabel(myIndex, line1.san)}</b> {line1.comment}
             </p>
           )}
-          {whiteIndex >= 0 && (
-            <p className="blanc">
-              <b>{moveLabel(whiteIndex, line.plies[whiteIndex].san)}</b> {secret ? '' : line.plies[whiteIndex].comment}
+          {opponentIndex >= 0 && (
+            <p className="adverse">
+              <b>{moveLabel(opponentIndex, line.plies[opponentIndex].san)}</b> {secret ? '' : line.plies[opponentIndex].comment}
             </p>
           )}
-          {t.phase === 'replay' && t.awaiting === 'black' && !t.notice && <p>Ce coup t'a échappé. Retrouve la réponse des noirs.</p>}
+          {t.phase === 'replay' && myTurn && !t.notice && <p>Ce coup t'a échappé. Retrouve la réponse des {color}.</p>}
         </Coach>
       </main>
       <footer className="actions">
-        <button type="button" className="button" disabled={t.hint === 2 || t.awaiting !== 'black'} onClick={onHint}>
+        <button type="button" className="button" disabled={t.hint === 2 || !myTurn} onClick={onHint}>
           <Icon name="hint" />
           {t.hint === 0 ? 'Indice' : t.hint === 1 ? 'Montrer la case' : 'Joue le coup entouré'}
         </button>

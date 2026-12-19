@@ -1,0 +1,126 @@
+<symbol id="lieu-caro-kann" viewBox="0 0 400 340" preserveAspectRatio="xMidYMax slice">
+<title>Caro-Kann Defense : citadelle dans la montagne enneigée</title>
+<defs>
+<linearGradient id="c-ciel" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#1c2f5e"/>
+<stop offset="0.55" stop-color="#5b7fc0"/>
+<stop offset="1" stop-color="#c9daf2"/>
+</linearGradient>
+</defs>
+<rect x="0" y="0" width="400" height="340" fill="url(#c-ciel)"/>
+<circle cx="30" cy="30" r="1.3" fill="#eef4ff"/>
+<circle cx="92" cy="18" r="1" fill="#eef4ff"/>
+<circle cx="150" cy="46" r="1.2" fill="#eef4ff"/>
+<circle cx="228" cy="20" r="1.3" fill="#eef4ff"/>
+<circle cx="300" cy="40" r="1" fill="#eef4ff"/>
+<circle cx="360" cy="16" r="1.3" fill="#eef4ff"/>
+<circle cx="384" cy="70" r="0.9" fill="#eef4ff"/>
+<path d="M-50 220 L70 70 L190 220Z" fill="#7f97c9"/>
+<path d="M70 70 L190 220 H89.2Z" fill="#5a70a6"/>
+<path d="M31.6 118 L70 70 L108.4 118 L85.4 112 L70 122 L52.7 113Z" fill="#f3f7ff"/>
+<path d="M70 70 L108.4 118 L85.4 112 L72 116Z" fill="#c9d6f0"/>
+<path d="M200 220 L330 44 L460 220Z" fill="#8aa1d1"/>
+<path d="M330 44 L460 220 H350.8Z" fill="#6078af"/>
+<path d="M288.4 100.3 L330 44 L371.6 100.3 L346.6 94.3 L330 104.3 L311.3 95.3Z" fill="#f8faff"/>
+<path d="M330 44 L371.6 100.3 L346.6 94.3 L332 98.3Z" fill="#cdd9f1"/>
+<path d="M85 226 L200 98 L315 226Z" fill="#6f88bd"/>
+<path d="M200 98 L315 226 H218.4Z" fill="#4f6599"/>
+<path d="M163.2 139 L200 98 L236.8 139 L214.7 133 L200 143 L183.4 134Z" fill="#eef3ff"/>
+<path d="M200 98 L236.8 139 L214.7 133 L202 137Z" fill="#c3d0ec"/>
+<path d="M-20 232 Q35 224 90 232 Q145 240 200 232 Q255 224 310 232 Q365 240 420 232 V350 H-20Z" fill="#dfe8f7"/>
+<rect x="150" y="176" width="62" height="54" fill="#b8bfd6"/>
+<rect x="212" y="176" width="38" height="54" fill="#8c93b3"/>
+<rect x="150" y="171.2" width="4.8" height="4.8" fill="#b8bfd6"/>
+<rect x="159.5" y="171.2" width="4.8" height="4.8" fill="#b8bfd6"/>
+<rect x="169" y="171.2" width="4.8" height="4.8" fill="#b8bfd6"/>
+<rect x="178.6" y="171.2" width="4.8" height="4.8" fill="#b8bfd6"/>
+<rect x="188.1" y="171.2" width="4.8" height="4.8" fill="#b8bfd6"/>
+<rect x="197.6" y="171.2" width="4.8" height="4.8" fill="#b8bfd6"/>
+<rect x="207.1" y="171.2" width="4.8" height="4.8" fill="#b8bfd6"/>
+<rect x="216.7" y="171.2" width="4.8" height="4.8" fill="#8c93b3"/>
+<rect x="226.2" y="171.2" width="4.8" height="4.8" fill="#8c93b3"/>
+<rect x="235.7" y="171.2" width="4.8" height="4.8" fill="#8c93b3"/>
+<rect x="245.2" y="171.2" width="4.8" height="4.8" fill="#8c93b3"/>
+<rect x="132" y="150" width="21.1" height="82" fill="#c7cde0"/>
+<rect x="153.1" y="150" width="12.9" height="82" fill="#969db9"/>
+<rect x="132" y="145.1" width="4.9" height="4.9" fill="#c7cde0"/>
+<rect x="141.7" y="145.1" width="4.9" height="4.9" fill="#c7cde0"/>
+<rect x="151.4" y="145.1" width="4.9" height="4.9" fill="#c7cde0"/>
+<rect x="161.1" y="145.1" width="4.9" height="4.9" fill="#969db9"/>
+<rect x="234" y="150" width="21.1" height="82" fill="#c7cde0"/>
+<rect x="255.1" y="150" width="12.9" height="82" fill="#969db9"/>
+<rect x="234" y="145.1" width="4.9" height="4.9" fill="#c7cde0"/>
+<rect x="243.7" y="145.1" width="4.9" height="4.9" fill="#c7cde0"/>
+<rect x="253.4" y="145.1" width="4.9" height="4.9" fill="#c7cde0"/>
+<rect x="263.1" y="145.1" width="4.9" height="4.9" fill="#969db9"/>
+<path d="M128 150 L149 120 L170 150Z" fill="#c2185b"/>
+<path d="M149 120 L170 150 H149Z" fill="#8d1145"/>
+<path d="M230 150 L251 120 L272 150Z" fill="#c2185b"/>
+<path d="M251 120 L272 150 H251Z" fill="#8d1145"/>
+<path d="M128 150 L149 120 L156 130 L149 128 L141 136Z" fill="#f3f7ff"/>
+<path d="M230 150 L251 120 L258 130 L251 128 L243 136Z" fill="#f3f7ff"/>
+<path d="M190 230 V206 A10 10 0 0 1 210 206 V230Z" fill="#3b4a7a"/>
+<path d="M143 182 V172.5 A4.5 4.5 0 0 1 152 172.5 V182Z" fill="#ffd98a"/>
+<path d="M245 182 V172.5 A4.5 4.5 0 0 1 254 172.5 V182Z" fill="#ffd98a"/>
+<path d="M167 202 V194 A4 4 0 0 1 175 194 V202Z" fill="#ffd98a"/>
+<path d="M222 202 V194 A4 4 0 0 1 230 194 V202Z" fill="#ffd98a"/>
+<rect x="132" y="146" width="36" height="6" fill="#e9eefb"/>
+<rect x="234" y="146" width="36" height="6" fill="#e9eefb"/>
+<rect x="148" y="172" width="104" height="5" fill="#e9eefb"/>
+<rect x="147.8" y="100" width="2.4" height="22" fill="#3b4a7a"/>
+<path d="M149 101 L171 107 L149 113Z" fill="#ffd98a"/>
+<path d="M-20 252 Q24 262 68 252 Q112 242 156 252 Q200 262 244 252 Q288 242 332 252 Q376 262 420 252 V350 H-20Z" fill="#eef3fb"/>
+<rect x="37.4" y="260.8" width="5.3" height="9.2" fill="#22475a"/>
+<path d="M12.3 262.1 L40 234.4 L67.7 262.1Z" fill="#2f5d73"/>
+<path d="M40 234.4 L67.7 262.1 H40Z" fill="#22475a"/>
+<path d="M27.5 246.9 L40 234.4 L52.5 246.9 Q40 242.9 27.5 246.9Z" fill="#f3f7ff"/>
+<path d="M18.9 244.9 L40 217.2 L61.1 244.9Z" fill="#2f5d73"/>
+<path d="M40 217.2 L61.1 244.9 H40Z" fill="#22475a"/>
+<path d="M30.5 229.7 L40 217.2 L49.5 229.7 Q40 225.8 30.5 229.7Z" fill="#f3f7ff"/>
+<path d="M25.5 227.8 L40 200 L54.5 227.8Z" fill="#2f5d73"/>
+<path d="M40 200 L54.5 227.8 H40Z" fill="#22475a"/>
+<path d="M33.5 212.6 L40 200 L46.5 212.6 Q40 208.6 33.5 212.6Z" fill="#f3f7ff"/>
+<rect x="74.1" y="273.3" width="3.8" height="6.7" fill="#284f63"/>
+<path d="M55.8 274.2 L76 254.1 L96.2 274.2Z" fill="#38697f"/>
+<path d="M76 254.1 L96.2 274.2 H76Z" fill="#284f63"/>
+<path d="M66.9 263.2 L76 254.1 L85.1 263.2 Q76 260.3 66.9 263.2Z" fill="#f3f7ff"/>
+<path d="M60.6 261.8 L76 241.6 L91.4 261.8Z" fill="#38697f"/>
+<path d="M76 241.6 L91.4 261.8 H76Z" fill="#284f63"/>
+<path d="M69.1 250.7 L76 241.6 L82.9 250.7 Q76 247.8 69.1 250.7Z" fill="#f3f7ff"/>
+<path d="M65.4 249.3 L76 229.1 L86.6 249.3Z" fill="#38697f"/>
+<path d="M76 229.1 L86.6 249.3 H76Z" fill="#284f63"/>
+<path d="M71.2 238.2 L76 229.1 L80.8 238.2 Q76 235.4 71.2 238.2Z" fill="#f3f7ff"/>
+<rect x="349.2" y="262.2" width="5.6" height="9.8" fill="#22475a"/>
+<path d="M322.6 263.6 L352 234.2 L381.4 263.6Z" fill="#2f5d73"/>
+<path d="M352 234.2 L381.4 263.6 H352Z" fill="#22475a"/>
+<path d="M338.8 247.5 L352 234.2 L365.2 247.5 Q352 243.3 338.8 247.5Z" fill="#f3f7ff"/>
+<path d="M329.6 245.4 L352 216 L374.4 245.4Z" fill="#2f5d73"/>
+<path d="M352 216 L374.4 245.4 H352Z" fill="#22475a"/>
+<path d="M341.9 229.3 L352 216 L362.1 229.3 Q352 225.1 341.9 229.3Z" fill="#f3f7ff"/>
+<path d="M336.6 227.2 L352 197.8 L367.4 227.2Z" fill="#2f5d73"/>
+<path d="M352 197.8 L367.4 227.2 H352Z" fill="#22475a"/>
+<path d="M345.1 211.1 L352 197.8 L358.9 211.1 Q352 206.9 345.1 211.1Z" fill="#f3f7ff"/>
+<rect x="314.2" y="277.8" width="3.5" height="6.2" fill="#284f63"/>
+<path d="M297.5 278.7 L316 260.2 L334.5 278.7Z" fill="#38697f"/>
+<path d="M316 260.2 L334.5 278.7 H316Z" fill="#284f63"/>
+<path d="M307.7 268.6 L316 260.2 L324.3 268.6 Q316 266 307.7 268.6Z" fill="#f3f7ff"/>
+<path d="M301.9 267.3 L316 248.8 L330.1 267.3Z" fill="#38697f"/>
+<path d="M316 248.8 L330.1 267.3 H316Z" fill="#284f63"/>
+<path d="M309.7 257.2 L316 248.8 L322.3 257.2 Q316 254.5 309.7 257.2Z" fill="#f3f7ff"/>
+<path d="M306.3 255.8 L316 237.4 L325.7 255.8Z" fill="#38697f"/>
+<path d="M316 237.4 L325.7 255.8 H316Z" fill="#284f63"/>
+<path d="M311.6 245.7 L316 237.4 L320.4 245.7 Q316 243.1 311.6 245.7Z" fill="#f3f7ff"/>
+<path d="M-20 290 Q35 278 90 290 Q145 302 200 290 Q255 278 310 290 Q365 302 420 290 V350 H-20Z" fill="#f7faff"/>
+<path d="M-20 304 Q24 313 68 304 Q112 295 156 304 Q200 313 244 304 Q288 295 332 304 Q376 313 420 304 V350 H-20Z" fill="#d5e0f2"/>
+<path d="M-10 318 C70 304 150 312 210 314 C280 316 340 304 410 310 V350 H-10Z" fill="#b9c8e6"/>
+<circle cx="24" cy="120" r="2" fill="#ffffff"/>
+<circle cx="60" cy="190" r="1.6" fill="#ffffff"/>
+<circle cx="118" cy="92" r="2" fill="#ffffff"/>
+<circle cx="178" cy="70" r="1.4" fill="#ffffff"/>
+<circle cx="260" cy="98" r="2" fill="#ffffff"/>
+<circle cx="302" cy="150" r="1.6" fill="#ffffff"/>
+<circle cx="374" cy="118" r="2" fill="#ffffff"/>
+<circle cx="214" cy="258" r="1.8" fill="#ffffff"/>
+<circle cx="130" cy="280" r="1.4" fill="#ffffff"/>
+<circle cx="280" cy="270" r="2" fill="#ffffff"/>
+</symbol>

@@ -1,13 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import cartes from '../art/cartes.json'
+import cartesLieux from '../art/cartes-lieux.json'
 import { Dragon, Icon, Scene, type IconName } from '../components/art'
 import { MiniBoard } from '../components/Board'
 import { Pips, levelText } from '../components/ui'
 import type { Day } from '../lib/dates'
 import { masteredCount, MASTERED_LEVEL, reviewQueue, type Progress } from '../lib/progress'
-import { OPENINGS, groupsOf, lines, linesOf, type Line, type Opening } from '../lib/repertoire'
+import { getOpening, groupsOf, lines, linesOf, type Line, type Opening } from '../lib/repertoire'
 import { goBack, navigate } from '../lib/router'
-import { useStore } from '../lib/store'
+import { reviewOptions, useStore } from '../lib/store'
 import { useToday } from '../lib/useToday'
 
 interface Zone {
@@ -19,6 +20,9 @@ interface Zone {
   decor: string
   subtitle: string
 }
+
+/** Cartes du kit (Sicilian, King's Indian) et des lieux dessinés ensuite. */
+const MAPS = { ...cartesLieux, ...cartes } as Record<string, { zones: Zone[]; lefts: number[] }>
 
 const STEP = 122
 const FIRST = 118
@@ -32,12 +36,12 @@ interface StepState {
   level: number
 }
 
-function stepState(line: Line, progress: Progress, today: Day, newId?: string): StepState {
+function stepState(line: Line, progress: Progress, today: Day, newIds: Set<string>): StepState {
   const v = progress.variants[line.id]
   const level = v?.level ?? 0
   if (line.alternative) return { className: 'alternative', label: v ? `Niveau ${level}` : 'Pour plus tard', icon: 'book', level }
   if (!v) {
-    return line.id === newId
+    return newIds.has(line.id)
       ? { className: 'suivante', label: 'Nouvelle du jour', icon: 'star', level }
       : { className: 'nouvelle', label: 'À découvrir', icon: 'pawn', level }
   }
@@ -46,13 +50,14 @@ function stepState(line: Line, progress: Progress, today: Day, newId?: string): 
   return { className: 'cours', label: `Niveau ${level}`, level }
 }
 
-export function OpeningPage({ opening, selected }: { opening: Opening; selected?: Line }) {
-  const { progress } = useStore()
+export function OpeningPage({ opening, selected, ideas = false }: { opening: Opening; selected?: Line; ideas?: boolean }) {
+  const { progress, settings } = useStore()
+  const info = getOpening(opening)!
   const today = useToday()
   const here = useRef<HTMLElement>(null)
   const { mastered, total } = masteredCount(linesOf(opening), progress)
-  const newId = reviewQueue(lines, progress, today).find((i) => i.isNew)?.line.id
-  const map = cartes[opening] as { zones: Zone[]; lefts: number[] }
+  const newIds = new Set(reviewQueue(lines, progress, today, reviewOptions(settings)).filter((i) => i.isNew).map((i) => i.line.id))
+  const map = MAPS[opening]
 
   // Hauteur de chaque zone : 96 px + 122 px par étape, comme dans la maquette.
   let top = 0
@@ -62,7 +67,7 @@ export function OpeningPage({ opening, selected }: { opening: Opening; selected?
     const steps = ls.map((line, i) => {
       const left = map.lefts.length === linesOf(opening).length ? map.lefts[index] : LEFTS[index % LEFTS.length]
       index++
-      return { line, left, top: top + FIRST + STEP * i, state: stepState(line, progress, today, newId) }
+      return { line, left, top: top + FIRST + STEP * i, state: stepState(line, progress, today, newIds) }
     })
     top += zone.height
     return { zone, steps }
@@ -100,7 +105,7 @@ export function OpeningPage({ opening, selected }: { opening: Opening; selected?
           <Icon name="back" />
         </button>
         <div>
-          <h1>{OPENINGS[opening]}</h1>
+          <h1>{info.name}</h1>
           <p>
             {mastered} {mastered > 1 ? 'variantes maîtrisées' : 'variante maîtrisée'} sur {total}
           </p>
@@ -116,7 +121,14 @@ export function OpeningPage({ opening, selected }: { opening: Opening; selected?
             {zone.bord && (
               <svg className="bord" viewBox="0 0 360 30" preserveAspectRatio="none" aria-hidden="true" dangerouslySetInnerHTML={{ __html: zone.bord }} />
             )}
-            <svg className="decor" viewBox={zone.viewBox} aria-hidden="true" dangerouslySetInnerHTML={{ __html: zone.decor }} />
+            <svg
+              className="decor"
+              // Les décors des nouveaux lieux sont dessinés sur une grande hauteur, coupée à celle de la zone.
+              viewBox={zone.viewBox === '0 0 360 1400' ? `0 0 360 ${zone.height}` : zone.viewBox}
+              preserveAspectRatio={zone.viewBox === '0 0 360 1400' ? 'xMidYMin slice' : undefined}
+              aria-hidden="true"
+              dangerouslySetInnerHTML={{ __html: zone.decor }}
+            />
             <h2>{zone.group}</h2>
             <p>{zone.subtitle}</p>
           </section>
@@ -158,25 +170,69 @@ export function OpeningPage({ opening, selected }: { opening: Opening; selected?
           </span>
         )}
       </main>
-      <footer className="actions pied">
+      <footer className="actions pied row">
+        <button type="button" className="button" onClick={() => navigate(`/ouverture/${opening}/idees`)}>
+          <Icon name="book" />
+          Les idées clés
+        </button>
         <button type="button" className="button" onClick={() => navigate(`/surprise/${opening}`)}>
           <Icon name="surprise" />
           Variante surprise
         </button>
       </footer>
       {selected && <Sheet key={selected.id} line={selected} progress={progress} today={today} />}
+      {ideas && (
+        <Drawer parent={`/ouverture/${opening}`} labelledBy="idees-titre" className="idees">
+          <h2 id="idees-titre">Les idées clés</h2>
+          <p className="sous-titre">{info.name}, {info.side === 'w' ? 'avec les blancs' : `contre ${info.against}`}</p>
+          <ol>
+            {info.ideas.map((idea) => (
+              <li key={idea.title}>
+                <b>{idea.title}</b>
+                <p>{idea.text}</p>
+              </li>
+            ))}
+          </ol>
+        </Drawer>
+      )}
     </div>
   )
 }
 
-/** Fiche d'une variante : elle monte du bas et se ferme en glissant vers le bas. */
+/** Fiche d'une variante. */
 function Sheet({ line, progress, today }: { line: Line; progress: Progress; today: Day }) {
+  const v = progress.variants[line.id]
+  const lastPly = line.plies.at(-1)
+  return (
+    <Drawer parent={`/ouverture/${line.opening}`} labelledBy="fiche-titre">
+                <div className="fiche">
+          <MiniBoard fen={line.fens[line.fens.length - 1]} lastMove={lastPly} side={line.side} />
+          <div>
+            <h2 id="fiche-titre">{line.name}</h2>
+            <p>{line.trigger}</p>
+          </div>
+        </div>
+        <p className="etat">
+          {v && <Pips level={v.level} />}
+          {levelText(v, today)}
+        </p>
+        <div className="row">
+          <button type="button" className="button" onClick={() => navigate(`/apprendre/${line.id}`, { replace: true })}>
+            Apprendre
+          </button>
+          <button type="button" className="button primary" onClick={() => navigate(`/entrainer/${line.id}`, { replace: true })}>
+            M'entraîner
+          </button>
+        </div>
+    </Drawer>
+  )
+}
+
+/** Tiroir qui monte du bas et se ferme en glissant vers le bas, avec Échap ou en touchant le voile. */
+function Drawer({ parent, labelledBy, className = '', children }: { parent: string; labelledBy: string; className?: string; children: React.ReactNode }) {
   const [closing, setClosing] = useState(false)
   const sheet = useRef<HTMLElement>(null)
   const drag = useRef<{ y: number; id: number } | null>(null)
-  const parent = `/ouverture/${line.opening}`
-  const v = progress.variants[line.id]
-  const lastPly = line.plies.at(-1)
 
   const close = () => {
     if (closing) return
@@ -202,13 +258,13 @@ function Sheet({ line, progress, today }: { line: Line; progress: Progress; toda
       <div className={`voile ${closing ? 'ferme' : ''}`} onClick={close} />
       <section
         ref={sheet}
-        className={`tiroir ${closing ? 'ferme' : ''}`}
+        className={`tiroir ${className} ${closing ? 'ferme' : ''}`}
         role="dialog"
         aria-modal="true"
         tabIndex={-1}
-        aria-labelledby="fiche-titre"
+        aria-labelledby={labelledBy}
         onPointerDown={(e) => {
-          if ((e.target as Element).closest('button')) return
+          if ((e.target as Element).closest('button') || sheet.current!.scrollTop > 0) return
           drag.current = { y: e.clientY, id: e.pointerId }
         }}
         onPointerMove={(e) => {
@@ -230,25 +286,7 @@ function Sheet({ line, progress, today }: { line: Line; progress: Progress; toda
         }}
       >
         <span className="poignee" aria-hidden="true" />
-        <div className="fiche">
-          <MiniBoard fen={line.fens[line.fens.length - 1]} lastMove={lastPly} />
-          <div>
-            <h2 id="fiche-titre">{line.name}</h2>
-            <p>{line.trigger}</p>
-          </div>
-        </div>
-        <p className="etat">
-          {v && <Pips level={v.level} />}
-          {levelText(v, today)}
-        </p>
-        <div className="row">
-          <button type="button" className="button" onClick={() => navigate(`/apprendre/${line.id}`, { replace: true })}>
-            Apprendre
-          </button>
-          <button type="button" className="button primary" onClick={() => navigate(`/entrainer/${line.id}`, { replace: true })}>
-            M'entraîner
-          </button>
-        </div>
+        {children}
       </section>
     </>
   )

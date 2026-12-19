@@ -220,8 +220,10 @@ await check('seuls les coups ratés sont rejoués, puis le résultat est juste',
   await page.getByText('À revoir demain', { exact: true }).waitFor()
   await layoutOk()
   await shot('resultat')
-  await button('Terminer').tap()
-  await page.getByText('Tout est fait. Reviens demain.').waitFor()
+  // Deux nouvelles variantes par jour : la seconde attend, on s'arrête ici.
+  await button('Continuer').waitFor()
+  await button('Arrêter').tap()
+  await page.getByText("Une nouvelle variante t'attend.").waitFor()
   await page.getByText("1 jour d'affilée").waitFor()
 })
 
@@ -251,7 +253,7 @@ await check('la variante surprise cache son nom jusqu’à la fin', async () => 
     const text = await page.locator('body').innerText()
     const header = await page.locator('.header').innerText()
     for (const v of main) assert.ok(!text.includes(v.name) && !header.includes(v.trigger), `nom visible : ${v.name}`)
-    const white = await page.locator('.blanc b').innerText()
+    const white = await page.locator('.adverse b').innerText()
     candidates = candidates.filter(({ v }) => label(ply) + v.moves[ply - 1]?.[0] === white)
     assert.ok(candidates.length, `coup inconnu : ${white}`)
     if (ply === 5) await shot('surprise')
@@ -388,6 +390,51 @@ await check('le thème sombre s’applique et reste après redémarrage', async 
   await button("M'entraîner").tap()
   await myTurn()
   await shot('entrainer-sombre')
+})
+
+await check('une variante avec les blancs se joue au toucher, échiquier côté blanc', async () => {
+  const ruy = data.find((v) => v.opening === 'ruy-lopez')
+  const moves = squares(ruy.id)
+  await page.evaluate(() => { location.hash = '/' })
+  await page.getByRole('heading', { name: 'Avec les blancs' }).waitFor()
+  await page.getByRole('link', { name: /Ruy Lopez/ }).tap()
+  await button('Les idées clés').tap()
+  await page.getByRole('dialog', { name: 'Les idées clés' }).waitFor()
+  await page.getByText('Attaque le défenseur de e5').waitFor()
+  await layoutOk()
+  await shot('idees')
+  await page.keyboard.press('Escape')
+  await page.getByRole('dialog').waitFor({ state: 'detached' })
+  await page.getByRole('link', { name: new RegExp(`^${ruy.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')},`) }).tap()
+  await button("M'entraîner").tap()
+  await page.getByText('Tu joues les blancs. À toi de commencer.').waitFor()
+  // Vu côté blanc : a8 en haut à gauche, h1 en bas à droite.
+  assert.equal(await page.locator('[data-square]').first().getAttribute('data-square'), 'a8')
+  assert.equal(await page.locator('[data-square]').last().getAttribute('data-square'), 'h1')
+  await layoutOk()
+  await shot('blancs')
+  for (let i = 0; i < moves.length; i += 2) {
+    await myTurn()
+    await tapMove(moves[i])
+    if (i + 1 < moves.length) await page.locator('.panel').tap()
+  }
+  await page.getByRole('heading', { name: 'Sans faute' }).waitFor()
+  await page.getByText(ruy.name, { exact: true }).waitFor()
+  await shot('blancs-fin')
+})
+
+await check('les ouvertures à travailler et le nombre de nouvelles variantes se règlent', async () => {
+  await page.evaluate(() => { location.hash = '/reglages' })
+  const box = page.getByRole('checkbox', { name: "Queen's Gambit", exact: true })
+  assert.equal(await page.getByRole('checkbox', { name: 'Sicilian Defense' }).isChecked(), true)
+  assert.equal(await box.isChecked(), false)
+  await box.tap()
+  await page.getByRole('radio', { name: '3 nouvelles variantes par jour' }).tap()
+  await page.waitForTimeout(200)
+  await page.reload()
+  assert.equal(await page.getByRole('checkbox', { name: "Queen's Gambit", exact: true }).isChecked(), true)
+  assert.equal(await page.getByRole('radio', { name: '3 nouvelles variantes par jour' }).isChecked(), true)
+  await layoutOk()
 })
 
 await check('toutes les variantes s’ouvrent en mode Apprendre sans débordement', async () => {

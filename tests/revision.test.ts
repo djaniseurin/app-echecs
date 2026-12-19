@@ -8,7 +8,9 @@ import {
   recordResult,
   reviewQueue,
   streak,
+  DEFAULT_REVIEW,
   type Progress,
+  type ReviewOptions,
 } from '../src/lib/progress'
 import { lines, linesOf } from '../src/lib/repertoire'
 
@@ -112,19 +114,67 @@ describe('Dates locales', () => {
 })
 
 describe('Réviser aujourd’hui', () => {
-  const ids = (p: Progress, day: string) => reviewQueue(lines, p, day).map((i) => i.line.id)
+  const ids = (p: Progress, day: string, options?: ReviewOptions) => reviewQueue(lines, p, day, options).map((i) => i.line.id)
+  const firstGroup = (opening: string) => linesOf(opening).filter((l) => l.group === 'À apprendre en premier').map((l) => l.id)
 
-  it('propose une seule nouvelle variante par jour, dans l’ordre des données', () => {
+  it('par défaut : 2 nouvelles variantes par jour, Sicilian puis King’s Indian', () => {
+    expect(DEFAULT_REVIEW).toEqual({ openings: ['sicilian', 'kings-indian'], newPerDay: 2 })
     let p = emptyProgress()
-    expect(ids(p, T)).toEqual(['sic-dra'])
-    p = recordResult(p, 'sic-dra', 0, T)
+    const [a, b, c] = firstGroup('sicilian')
+    expect(ids(p, T)).toEqual([a, b])
+    p = recordResult(p, a, 0, T)
+    expect(ids(p, T)).toEqual([b])
+    p = recordResult(p, b, 0, T)
     expect(ids(p, T)).toEqual([])
-    expect(ids(p, '2026-03-11')).toEqual(['sic-dra', 'sic-bow'])
+    expect(ids(p, '2026-03-11')).toEqual([a, b, c, firstGroup('sicilian')[3]])
+  })
+
+  it('respecte le nombre de nouvelles variantes par jour, de 1 à 5', () => {
+    for (let n = 1; n <= 5; n++) {
+      expect(ids(emptyProgress(), T, { openings: ['sicilian'], newPerDay: n })).toHaveLength(n)
+    }
+  })
+
+  it('finit une ouverture avant de passer à la suivante, en commençant par « À apprendre en premier »', () => {
+    const options = { openings: ['caro-kann', 'ruy-lopez'], newPerDay: 99 }
+    const queue = ids(emptyProgress(), T, options)
+    const caro = linesOf('caro-kann').filter((l) => !l.alternative)
+    const ruy = linesOf('ruy-lopez').filter((l) => !l.alternative)
+    expect(queue).toHaveLength(caro.length + ruy.length)
+    expect(queue.slice(0, caro.length).every((id) => caro.some((l) => l.id === id))).toBe(true)
+    const groups = queue.map((id) => lines.find((l) => l.id === id)!).map((l) => `${l.opening}|${l.group}`)
+    expect(groups[0]).toBe('caro-kann|À apprendre en premier')
+    expect(groups[caro.length]).toBe('ruy-lopez|À apprendre en premier')
+    // Le groupe « Si Black ne joue pas 2...Nc6 » et le piège viennent après le répertoire principal.
+    const ruyGroups = groups.slice(caro.length)
+    expect(ruyGroups.indexOf('ruy-lopez|Répertoire principal')).toBeLessThan(ruyGroups.indexOf('ruy-lopez|Si Black ne joue pas 2...Nc6'))
+    expect(ruyGroups.at(-1)).toBe('ruy-lopez|Pièges à connaître')
+  })
+
+  it('ne prend les nouvelles que dans les ouvertures cochées', () => {
+    const queue = reviewQueue(lines, emptyProgress(), T, { openings: ['queens-gambit'], newPerDay: 5 })
+    expect(queue.every((i) => i.line.opening === 'queens-gambit')).toBe(true)
+    expect(reviewQueue(lines, emptyProgress(), T, { openings: [], newPerDay: 5 })).toEqual([])
+  })
+
+  it('garde les révisions dues de toutes les ouvertures commencées, même décochées', () => {
+    let p = recordResult(emptyProgress(), 'kid-gru', 0, '2026-03-01')
+    p = recordResult(p, firstGroup('ruy-lopez')[0], 0, '2026-03-01')
+    const queue = reviewQueue(lines, p, T, { openings: ['sicilian'], newPerDay: 1 })
+    expect(queue.filter((i) => !i.isNew).map((i) => i.line.id)).toEqual(
+      lines.filter((l) => p.variants[l.id]).map((l) => l.id),
+    )
+    expect(queue.filter((i) => i.isNew).map((i) => i.line.opening)).toEqual(['sicilian'])
+  })
+
+  it('ignore la progression des variantes supprimées', () => {
+    const p: Progress = { ...emptyProgress(), variants: { 'kid-pirc': at(2, '2026-01-01'), 'kid-qid': at(1, '2026-01-01') } }
+    expect(ids(p, T).some((id) => id === 'kid-pirc' || id === 'kid-qid')).toBe(false)
   })
 
   it('ne propose jamais une alternative, même due', () => {
     const p = recordResult(emptyProgress(), 'sic-naj', 4, T)
-    expect(ids(p, '2026-05-01')).toEqual(['sic-dra'])
+    expect(ids(p, '2026-05-01', { openings: ['sicilian'], newPerDay: 1 })).toEqual(['sic-dra'])
     const all: Progress = {
       variants: Object.fromEntries(lines.map((l) => [l.id, at(1, '2026-01-02')])),
       puzzles: {},
@@ -148,6 +198,11 @@ describe('Jours d’affilée', () => {
 
 describe('Variante surprise', () => {
   const ls = linesOf('sicilian')
+  it('ne tire jamais un piège', () => {
+    for (const opening of ['ruy-lopez', 'queens-gambit', 'queens-gambit-declined']) {
+      for (let i = 0; i < 500; i++) expect(pickSurprise(linesOf(opening), emptyProgress(), undefined, () => i / 500).group).not.toBe('Pièges à connaître')
+    }
+  })
   it('ne tire jamais une alternative ni deux fois de suite la même', () => {
     for (let i = 0; i < 1000; i++) {
       const l = pickSurprise(ls, emptyProgress(), 'sic-dra', () => i / 1000)

@@ -1,5 +1,5 @@
 import { addDays, type Day } from './dates'
-import type { Line } from './repertoire'
+import { TRAPS, groupRank, openings, type Line, type Opening } from './repertoire'
 
 export interface VariantProgress {
   level: number
@@ -75,15 +75,36 @@ export interface ReviewItem {
   isNew: boolean
 }
 
-/** Variantes dues, puis au plus une nouvelle par jour. Jamais les alternatives. */
-export function reviewQueue(all: Line[], progress: Progress, today: Day): ReviewItem[] {
+export interface ReviewOptions {
+  /** Ouvertures cochées dans les réglages : les nouvelles variantes viennent d'elles. */
+  openings: Opening[]
+  /** Nombre de nouvelles variantes par jour. */
+  newPerDay: number
+}
+
+export const DEFAULT_REVIEW: ReviewOptions = { openings: ['sicilian', 'kings-indian'], newPerDay: 2 }
+
+/**
+ * Les variantes dues de toutes les ouvertures déjà commencées, puis les nouvelles du jour.
+ * Les nouvelles viennent des ouvertures cochées, une ouverture après l'autre (dans l'ordre de
+ * ouvertures.json), groupe par groupe en commençant par « À apprendre en premier ».
+ * Les alternatives ne sont jamais proposées.
+ */
+export function reviewQueue(all: Line[], progress: Progress, today: Day, options: ReviewOptions = DEFAULT_REVIEW): ReviewItem[] {
   const main = all.filter((l) => !l.alternative)
   const queue = main
     .filter((l) => progress.variants[l.id] && progress.variants[l.id].due <= today)
     .map((line) => ({ line, isNew: false }))
-  const alreadyStartedToday = main.some((l) => progress.variants[l.id]?.firstSeen === today)
-  const fresh = main.find((l) => !progress.variants[l.id])
-  if (fresh && !alreadyStartedToday) queue.push({ line: fresh, isNew: true })
+  const startedToday = main.filter((l) => progress.variants[l.id]?.firstSeen === today).length
+  const order = openings.map((o) => o.id).filter((id) => options.openings.includes(id))
+  const fresh = order.flatMap((opening) =>
+    main
+      .filter((l) => l.opening === opening && !progress.variants[l.id])
+      .map((l, i) => ({ l, i }))
+      .sort((a, b) => groupRank(a.l.group) - groupRank(b.l.group) || a.i - b.i)
+      .map(({ l }) => l),
+  )
+  for (const line of fresh.slice(0, Math.max(0, options.newPerDay - startedToday))) queue.push({ line, isNew: true })
   return queue
 }
 
@@ -112,7 +133,8 @@ export function pickSurprise(
   previousId?: string,
   random: () => number = Math.random,
 ): Line {
-  const main = ls.filter((l) => !l.alternative)
+  // Ni les alternatives ni les pièges.
+  const main = ls.filter((l) => !l.alternative && l.group !== TRAPS)
   const others = main.filter((l) => l.id !== previousId)
   const pool = others.length ? others : main
   const weight = (l: Line) => MAX_LEVEL + 1 - (progress.variants[l.id]?.level ?? 0)

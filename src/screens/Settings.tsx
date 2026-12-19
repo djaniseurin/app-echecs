@@ -4,6 +4,7 @@ import { Header, plural } from '../components/ui'
 import { exportProgress, importProgress } from '../lib/backup'
 import { toDay } from '../lib/dates'
 import { emptyProgress, type Progress } from '../lib/progress'
+import { openings } from '../lib/repertoire'
 import { STAGES, masteredTotal, ordinal } from '../lib/stage'
 import { changeProgress, changeSettings, getState, useStore, type Settings as SettingsData } from '../lib/store'
 
@@ -77,6 +78,58 @@ export function Settings() {
       <Header title="Réglages" parent="/" />
       <main className="settings">
         <Growth progress={progress} />
+        <section>
+          <fieldset>
+            <legend><h2>Ouvertures à travailler</h2></legend>
+            <p className="note">Les nouvelles variantes viennent de ces ouvertures, une ouverture après l'autre. Tes révisions continuent pour toutes les autres.</p>
+            <div className="cases">
+              {[
+                { title: 'Noirs contre 1.e4', list: openings.filter((o) => o.side === 'b' && o.against === '1.e4') },
+                { title: 'Noirs contre 1.d4', list: openings.filter((o) => o.side === 'b' && o.against === '1.d4') },
+                { title: 'Avec les blancs', list: openings.filter((o) => o.side === 'w') },
+              ].map(({ title, list }) => (
+                <div key={title} role="group" aria-label={title}>
+                  <p className="case groupe-titre" aria-hidden="true">{title}</p>
+                  {list.map((o) => (
+                    <label key={o.id} className="case">
+                      <input
+                        type="checkbox"
+                        checked={settings.openings.includes(o.id)}
+                        onChange={(e) =>
+                          changeSettings({
+                            openings: e.target.checked
+                              ? openings.map((x) => x.id).filter((id) => id === o.id || settings.openings.includes(id))
+                              : settings.openings.filter((id) => id !== o.id),
+                          })
+                        }
+                      />
+                      <span>{o.name}</span>
+                    </label>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </fieldset>
+        </section>
+        <section>
+          <fieldset>
+            <legend><h2>Nouvelles variantes par jour</h2></legend>
+            <div className="segments">
+              {[1, 2, 3, 4, 5].map((n) => (
+                <label key={n}>
+                  <input
+                    type="radio"
+                    name="par-jour"
+                    checked={settings.newPerDay === n}
+                    aria-label={n > 1 ? `${n} nouvelles variantes par jour` : '1 nouvelle variante par jour'}
+                    onChange={() => changeSettings({ newPerDay: n })}
+                  />
+                  <span>{n}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </section>
         <section>
           <fieldset>
             <legend><h2>Thème</h2></legend>

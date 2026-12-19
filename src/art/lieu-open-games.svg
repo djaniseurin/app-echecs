@@ -1,0 +1,56 @@
+<symbol id="lieu-open-games" viewBox="0 0 400 340" preserveAspectRatio="xMidYMax slice">
+<title>1...e5 (Open Games) : plaine de tournoi au printemps</title>
+<defs>
+<linearGradient id="o-ciel" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#5fb2e6"/>
+<stop offset="0.7" stop-color="#bfe3f2"/>
+<stop offset="1" stop-color="#f6f1c9"/>
+</linearGradient>
+</defs>
+<rect x="0" y="0" width="400" height="340" fill="url(#o-ciel)"/>
+<path d="M40 70 q14 -18 34 -6 q16 -14 32 4 q20 -2 18 14 H36 q-8 -6 4 -12Z" fill="#ffffff" opacity="0.9"/>
+<path d="M262 46 q12 -15 28 -5 q14 -12 28 3 q18 -2 15 12 H258 q-7 -5 4 -10Z" fill="#ffffff" opacity="0.85"/>
+<path d="M-20 196 Q53.3 180 126.7 196 Q200 212 273.3 196 Q346.7 180 420 196 V350 H-20Z" fill="#9ccf6a"/>
+<path d="M-20 214 Q35 226 90 214 Q145 202 200 214 Q255 226 310 214 Q365 202 420 214 V350 H-20Z" fill="#7bbb52"/>
+<path d="M84 214 L120 157.84 L156 214Z" fill="#c2185b"/>
+<path d="M102 214 L120 157.8 L120 214Z" fill="#fff3e0"/>
+<path d="M138 214 L120 157.8 L156 214Z" fill="#fff3e0"/>
+<path d="M120 157.8 L156 214 H120Z" fill="#8d1145" opacity="0.55"/>
+<path d="M112.8 214 L120 190.4 L127.2 214Z" fill="#3b3128"/>
+<rect x="118.8" y="135.8" width="2.4" height="24" fill="#6b4a2a"/>
+<path d="M120 136.8 L142 142.8 L120 148.8Z" fill="#ffd98a"/>
+<path d="M228 210 L268 147.6 L308 210Z" fill="#2d5fb4"/>
+<path d="M248 210 L268 147.6 L268 210Z" fill="#ffd98a"/>
+<path d="M288 210 L268 147.6 L308 210Z" fill="#ffd98a"/>
+<path d="M268 147.6 L308 210 H268Z" fill="#1e4588" opacity="0.55"/>
+<path d="M260 210 L268 183.8 L276 210Z" fill="#3b3128"/>
+<rect x="266.8" y="125.6" width="2.4" height="24" fill="#6b4a2a"/>
+<path d="M268 126.6 L290 132.6 L268 138.6Z" fill="#ffd98a"/>
+<path d="M167 222 L196 176.76 L225 222Z" fill="#e2aa50"/>
+<path d="M181.5 222 L196 176.8 L196 222Z" fill="#fff3e0"/>
+<path d="M210.5 222 L196 176.8 L225 222Z" fill="#fff3e0"/>
+<path d="M196 176.8 L225 222 H196Z" fill="#b8822e" opacity="0.55"/>
+<path d="M190.2 222 L196 203 L201.8 222Z" fill="#3b3128"/>
+<rect x="194.8" y="154.8" width="2.4" height="24" fill="#6b4a2a"/>
+<path d="M196 155.8 L218 161.8 L196 167.8Z" fill="#c2185b"/>
+<path d="M-20 240 Q24 230 68 240 Q112 250 156 240 Q200 230 244 240 Q288 250 332 240 Q376 230 420 240 V350 H-20Z" fill="#5fa843"/>
+<circle cx="30" cy="252" r="3" fill="#ffe27a"/>
+<circle cx="64" cy="262" r="3" fill="#ffe27a"/>
+<circle cx="102" cy="248" r="3" fill="#ffe27a"/>
+<circle cx="150" cy="268" r="3" fill="#ffe27a"/>
+<circle cx="232" cy="258" r="3" fill="#ffe27a"/>
+<circle cx="300" cy="250" r="3" fill="#ffe27a"/>
+<circle cx="340" cy="264" r="3" fill="#ffe27a"/>
+<circle cx="376" cy="254" r="3" fill="#ffe27a"/>
+<circle cx="190" cy="276" r="3" fill="#ffe27a"/>
+<circle cx="260" cy="280" r="3" fill="#ffe27a"/>
+<circle cx="44" cy="270" r="3" fill="#f48fb1"/>
+<circle cx="84" cy="248" r="3" fill="#f48fb1"/>
+<circle cx="128" cy="276" r="3" fill="#f48fb1"/>
+<circle cx="212" cy="266" r="3" fill="#f48fb1"/>
+<circle cx="282" cy="270" r="3" fill="#f48fb1"/>
+<circle cx="356" cy="278" r="3" fill="#f48fb1"/>
+<circle cx="170" cy="254" r="3" fill="#f48fb1"/>
+<path d="M-20 286 Q35 298 90 286 Q145 274 200 286 Q255 298 310 286 Q365 274 420 286 V350 H-20Z" fill="#4b9238"/>
+<path d="M-10 312 C80 296 160 306 220 308 C290 310 340 298 410 304 V350 H-10Z" fill="#3a7a2d"/>
+</symbol>

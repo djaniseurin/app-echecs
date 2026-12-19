@@ -53,11 +53,16 @@ Dans `src/data/repertoire.json`, ajoute un bloc à la fin de la liste, avec une 
 ```
 
 - `id` : unique, et à ne plus changer ensuite, car ta progression y est attachée.
-- `opening` : `sicilian` ou `kings-indian`.
+- `opening` : l'identifiant d'une ouverture de `src/data/ouvertures.json` (`sicilian`, `ruy-lopez`…).
+- `group` : `À apprendre en premier`, `Répertoire principal`, `Si Black ne joue pas 2...Nc6`, `Pièges à connaître` ou `Alternatives`.
 - `alternative` : `true` si tu joues autre chose que ton répertoire dans une position déjà présente.
-- `moves` : commence par White et finit par un coup noir. Notation anglaise, sans numéro.
+- `moves` : commence toujours par le coup blanc et finit par un coup de ton camp (noir ou blanc, selon le champ `side` de l'ouverture). Notation anglaise, sans numéro.
 
-Dans `tests/donnees.test.ts`, remplace aussi `29` par le nouveau nombre de variantes. Puis lance `npm test` : il signale un coup illégal, une fin sur un coup blanc ou deux réponses noires différentes dans la même position.
+Dans `tests/donnees.test.ts`, remplace aussi `97` par le nouveau nombre de variantes. Puis lance `npm test` : il signale un coup illégal, une fin sur un coup adverse ou deux réponses différentes de ton camp dans la même position.
+
+## Ajouter une ouverture
+
+Ajoute-la dans `src/data/ouvertures.json` (avec `side` : `black` ou `white`, et au moins 4 idées), puis ses variantes dans `repertoire.json`. Son lieu se dessine dans `scripts/dessiner-lieux.mjs` : lance `node scripts/dessiner-lieux.mjs` pour produire `src/art/lieu-<id>.svg` et les zones de sa carte.
 
 ## Licences
 
@@ -69,4 +74,4 @@ Bibliothèques incluses dans l'application : React (MIT), chess.js (BSD-2-Clause
 
 **Polices** : Rozha One (titres) et Hind (texte), via `@fontsource`, sous licence SIL Open Font License 1.1. Elles sont incluses dans l'application, rien n'est chargé depuis Internet. L'OFL autorise l'usage et la redistribution dans une application, y compris commerciale ; elle interdit seulement de vendre les polices seules.
 
-**Dessins** : le dragon Najdorf, les trois lieux et les icônes viennent du kit de design « Mes ouvertures ». `node scripts/extraire-dessins.mjs kit-design-mes-ouvertures.html` les recopie tels quels dans `src/art/`, avec les décors des cartes (`src/art/cartes.json`).
+**Dessins** : le dragon Najdorf, les lieux de la Sicilian, de la King's Indian et de la Tactique, et les icônes viennent du kit de design « Mes ouvertures ». Les 8 autres lieux sont dessinés par `scripts/dessiner-lieux.mjs`, dans le même style. `node scripts/extraire-dessins.mjs kit-design-mes-ouvertures.html` les recopie tels quels dans `src/art/`, avec les décors des cartes (`src/art/cartes.json`).

@@ -226,11 +226,12 @@ export function Board({ fen, side = 'b', lastMove, animate = true, interactive =
   )
 }
 
-export function MiniBoard({ fen, lastMove }: { fen: string; lastMove?: Move }) {
+export function MiniBoard({ fen, lastMove, side = 'b' }: { fen: string; lastMove?: Move; side?: 'w' | 'b' }) {
   const pieces = parseFen(fen)
+  const order = side === 'b' ? FROM_BLACK : [...FROM_BLACK].reverse()
   return (
     <div className="board mini" aria-hidden="true">
-      {FROM_BLACK.map((sq) => (
+      {order.map((sq) => (
         <i
           key={sq}
           className={`square ${isDark(sq) ? 'dark' : 'light'} ${lastMove && (sq === lastMove.from || sq === lastMove.to) ? 'last' : ''}`}

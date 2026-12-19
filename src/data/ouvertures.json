@@ -1,0 +1,290 @@
+[
+  {
+    "id": "sicilian",
+    "name": "Sicilian Defense",
+    "shortName": "Sicilian",
+    "side": "black",
+    "against": "1.e4",
+    "place": "Île volcanique au coucher du soleil (déjà dans le kit)",
+    "ideas": [
+      {
+        "title": "Ton pion c contre son pion d",
+        "text": "Après ...cxd4, tu as deux pions centraux contre un, et la colonne c ouverte. White a en échange plus d'espace et un développement plus rapide."
+      },
+      {
+        "title": "Le même Bishop que dans la King's Indian",
+        "text": "Dans la Dragon, ...g6 et ...Bg7 reviennent. Le Bishop vise d4, c3 et b2, souvent là où White a roqué."
+      },
+      {
+        "title": "Roque avant de chercher l'attaque",
+        "text": "White se développe plus vite que toi. Un Roi resté en e8 pendant que le centre s'ouvre, c'est la façon classique de perdre vite."
+      },
+      {
+        "title": "Ta route, c'est la colonne c",
+        "text": "Rook en c8, Knight de c6 vers e5 puis c4. Le sacrifice ...Rxc3 est un thème classique quand White a fait le grand roque."
+      },
+      {
+        "title": "Guette ...d5",
+        "text": "Si tu peux jouer ...d5 sans perdre de pion, tu as en général réglé tes problèmes d'ouverture."
+      },
+      {
+        "title": "Reconnais le plan Be3, f3, Qd2",
+        "text": "White veut Bh6, h4 et h5 pour le mat. Réponds par la vitesse sur la colonne c, et par ...h5 si h4 arrive."
+      }
+    ]
+  },
+  {
+    "id": "caro-kann",
+    "name": "Caro-Kann Defense",
+    "shortName": "Caro-Kann",
+    "side": "black",
+    "against": "1.e4",
+    "place": "Citadelle dans la montagne enneigée : une défense solide",
+    "ideas": [
+      {
+        "title": "Le Bishop sort avant ...e6",
+        "text": "Ton Bishop c8 va en f5 ou en g4 avant que ...e6 ne l'enferme. C'est toute la différence avec la French Defense."
+      },
+      {
+        "title": "Un mur de pions, puis ...c5",
+        "text": "Tes pions c6, d5 et e6 sont très solides. Tu égalises d'abord, puis tu prends l'initiative avec ...c5."
+      },
+      {
+        "title": "Contre e5, frappe la base",
+        "text": "Dans l'Advance Variation, White a de l'espace. Ta rupture est ...c5, contre le pion d4 qui soutient e5."
+      },
+      {
+        "title": "Contre le pion isolé, bloque d5",
+        "text": "Dans la Panov, White a un pion isolé en d4. Place un Knight en d5 et échange les pièces : la finale sera pour toi."
+      }
+    ]
+  },
+  {
+    "id": "open-games",
+    "name": "1...e5 (Open Games)",
+    "shortName": "1...e5",
+    "side": "black",
+    "against": "1.e4",
+    "place": "Plaine de tournoi au printemps, tentes et bannières : le jeu ouvert",
+    "ideas": [
+      {
+        "title": "Défends e5 avec ...Nc6",
+        "text": "Après 2.Nf3, ...Nc6 défend e5 en développant. Ensuite : un Bishop, le Knight en f6, le roque."
+      },
+      {
+        "title": "Méfie-toi de f7",
+        "text": "Au début, f7 n'est défendu que par ton Roi. Qh5, Bc4 et Ng5 le visent tous."
+      },
+      {
+        "title": "Roque vite",
+        "text": "Dans les Open Games, le centre s'ouvre vite. Un Roi resté en e8 se fait attaquer."
+      },
+      {
+        "title": "Contre d4, prends et développe",
+        "text": "Quand White pousse d4, ...exd4 puis attaque ses pièces en te développant."
+      },
+      {
+        "title": "Ruy Lopez : e5 n'est pas encore menacé",
+        "text": "Après 3.Bb5, Bxc6 puis Nxe5 ne gagne rien : ...Qd4 récupère le pion."
+      }
+    ]
+  },
+  {
+    "id": "queens-gambit-declined",
+    "name": "Queen's Gambit Declined",
+    "shortName": "QGD",
+    "side": "black",
+    "against": "1.d4",
+    "place": "Château fort au bord d'une rivière, en automne",
+    "ideas": [
+      {
+        "title": "Tiens d5 avec ...e6",
+        "text": "Tu gardes ton pion au centre au lieu de prendre c4. Le prix : ton Bishop c8 est un peu enfermé."
+      },
+      {
+        "title": "Libère ton Bishop c8",
+        "text": "C'est le problème de la QGD. Solutions : ...b6 et ...Bb7, ou ...dxc4 suivi de ...c5 ou ...e5."
+      },
+      {
+        "title": "Échange pour respirer",
+        "text": "Ta position est un peu serrée : chaque échange de pièces te donne de l'air."
+      },
+      {
+        "title": "Exchange Variation : ton jeu est à l'aile Roi",
+        "text": "Après cxd5 exd5, White avance b4 et b5. Toi, tu places tes pièces vers son Roi : ...Re8, ...Nf8, ...Ng6, ...Ne4."
+      },
+      {
+        "title": "Méfie-toi du clouage Bg5",
+        "text": "Défais-le vite avec ...Be7 et ...O-O, et apprends l'Elephant Trap."
+      }
+    ]
+  },
+  {
+    "id": "nimzo-indian",
+    "name": "Nimzo-Indian Defense",
+    "shortName": "Nimzo-Indian",
+    "side": "black",
+    "against": "1.d4",
+    "place": "Forêt au crépuscule, où se cache un renard",
+    "ideas": [
+      {
+        "title": "Le clouage ...Bb4 empêche e4",
+        "text": "Ton Bishop cloue le Knight c3, qui ne défend plus e4. White ne peut pas prendre tout le centre."
+      },
+      {
+        "title": "Échange en c3 s'il abîme ses pions",
+        "text": "...Bxc3 donne la paire de Bishops à White, mais lui laisse des pions doublés. Vise ensuite c4."
+      },
+      {
+        "title": "Contrôle la case e4",
+        "text": "Avec ...b6 et ...Bb7, ...d5 ou ...Ne4, garde e4 sous ton contrôle."
+      },
+      {
+        "title": "Si White évite 3.Nc3, joue ...d5",
+        "text": "Contre 3.Nf3 ou 3.g3, tu passes en Queen's Gambit Declined, que tu connais aussi."
+      }
+    ]
+  },
+  {
+    "id": "semi-slav",
+    "name": "Semi-Slav Defense",
+    "shortName": "Semi-Slav",
+    "side": "black",
+    "against": "1.d4",
+    "place": "Ville aux toits en bulbe sous la neige",
+    "ideas": [
+      {
+        "title": "Le triangle c6, d5, e6",
+        "text": "Tes pions forment un triangle très solide autour de d5. White a du mal à l'attaquer."
+      },
+      {
+        "title": "...dxc4 au bon moment",
+        "text": "Prends c4 quand White a joué Bd3 : son Bishop rejoue une deuxième fois, et tu continues avec ...b5."
+      },
+      {
+        "title": "Puis ...c5 ou ...e5",
+        "text": "Après ...b5 et ...Bb7, frappe le centre avec ...c5 ou ...e5 pour libérer tes pièces."
+      },
+      {
+        "title": "Contre Bg5, joue ...h6",
+        "text": "Si White prend en f6, tu as la paire de Bishops : la Moscow Variation est solide et facile à jouer."
+      }
+    ]
+  },
+  {
+    "id": "kings-indian",
+    "name": "King's Indian Defense",
+    "shortName": "King's Indian",
+    "side": "black",
+    "against": "1.d4",
+    "place": "Palais au clair de lune (déjà dans le kit)",
+    "ideas": [
+      {
+        "title": "Laisse le centre, puis attaque-le",
+        "text": "White prend d4, c4 et e4. Tu le laisses faire, tu mets ton Roi à l'abri, puis tu frappes avec ...e5 ou ...c5."
+      },
+      {
+        "title": "Ton ordre de base ne change presque jamais",
+        "text": "...Nf6, ...g6, ...Bg7, ...d6, ...O-O. Joue ...d6 dès que White a joué e4, sinon e5 chasse ton Knight."
+      },
+      {
+        "title": "Centre fermé : pousse ...f5",
+        "text": "Après ...e5 et d5, retire le Knight de f6 et joue ...f5. Ensuite ...f4, ...g5, ...g4 vers le Roi blanc."
+      },
+      {
+        "title": "Garde le Bishop de g7",
+        "text": "C'est ta meilleure pièce dès que la diagonale s'ouvre, et le défenseur de ton Roi. Ne l'échange pas sans raison."
+      },
+      {
+        "title": "Surveille d5 et c7",
+        "text": "Quand les Queens s'échangent en d8, Nd5 devient la menace principale. La réponse typique est ...c6 ou ...Re8."
+      },
+      {
+        "title": "Contre la London, même setup",
+        "text": "Sans c4 de White, tu joues quand même ...g6, ...Bg7, ...d6 et ...O-O, puis ...Nbd7 et ...e5."
+      }
+    ]
+  },
+  {
+    "id": "grunfeld",
+    "name": "Grünfeld Defense",
+    "shortName": "Grünfeld",
+    "side": "black",
+    "against": "1.d4",
+    "place": "Vallée alpine très verte, avec un lac",
+    "ideas": [
+      {
+        "title": "Laisse White prendre le centre",
+        "text": "Tu échanges ton pion d contre son pion c. White a un gros centre en c3, d4 et e4 : c'est voulu."
+      },
+      {
+        "title": "Attaque d4 avec tout",
+        "text": "Le Bishop g7, ...c5 et ...Nc6, parfois ...Bg4 : toutes tes pièces visent d4."
+      },
+      {
+        "title": "Échange les pièces",
+        "text": "Un gros centre devient faible quand il reste peu de pièces pour le soutenir."
+      },
+      {
+        "title": "Garde le Bishop g7",
+        "text": "C'est ta meilleure pièce : il attaque d4 et défend ton Roi."
+      }
+    ]
+  },
+  {
+    "id": "ruy-lopez",
+    "name": "Ruy Lopez (Spanish Game)",
+    "shortName": "Ruy Lopez",
+    "side": "white",
+    "against": "1.e4",
+    "place": "Village espagnol blanc au soleil couchant, moulins à vent",
+    "ideas": [
+      {
+        "title": "Attaque le défenseur de e5",
+        "text": "Bb5 vise le Knight c6. Tu ne gagnes pas e5 tout de suite, mais la pression dure toute la partie."
+      },
+      {
+        "title": "Garde ton Bishop",
+        "text": "Il recule en a4, puis en b3 où il vise f7. Plus tard, il revient en c2 pour soutenir e4."
+      },
+      {
+        "title": "c3, h3, puis d4",
+        "text": "Ton plan principal : préparer d4 pour avoir deux pions au centre."
+      },
+      {
+        "title": "Le Knight b1 fait le tour",
+        "text": "Il passe par d2, f1 et g3 pour rejoindre l'aile Roi. C'est la manœuvre typique de la Spanish."
+      },
+      {
+        "title": "Si Black ne joue pas 2...Nc6",
+        "text": "Contre 2...d6 ou 2...Nf6, prends le centre avec d4 ou récupère le pion, sans tomber dans le piège de la Petrov."
+      }
+    ]
+  },
+  {
+    "id": "queens-gambit",
+    "name": "Queen's Gambit",
+    "shortName": "Queen's Gambit",
+    "side": "white",
+    "against": "1.d4",
+    "place": "Jardin royal à la française, avec une couronne sur le portail",
+    "ideas": [
+      {
+        "title": "Le pion c4 attaque d5",
+        "text": "Tu veux détourner le pion d5 de Black pour dominer le centre, puis jouer e4."
+      },
+      {
+        "title": "Le pion offert n'est pas perdu",
+        "text": "Si Black prend c4, tu le récupères avec e3 et Bxc4. Ne cherche pas à le défendre."
+      },
+      {
+        "title": "Contre ...e6 ou ...c6, échange en d5",
+        "text": "Ton répertoire choisit les Exchange Variations : moins de théorie, des plans clairs."
+      },
+      {
+        "title": "Le minority attack",
+        "text": "Dans la structure Carlsbad, tes pions b et a avancent (b4, b5) pour créer une faiblesse en c6."
+      }
+    ]
+  }
+]

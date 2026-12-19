@@ -18,8 +18,8 @@ export function Onboarding() {
       ),
     },
     {
-      title: 'Deux ouvertures, deux lieux',
-      text: "L'île de la Sicilian Defense contre 1.e4, le palais de la King's Indian contre 1.d4.",
+      title: 'Une ouverture, un lieu',
+      text: "L'île de la Sicilian Defense contre 1.e4, le palais de la King's Indian contre 1.d4, et huit autres lieux à découvrir.",
       art: (
         <div className="lieu double">
           <Scene place="sicilian" />

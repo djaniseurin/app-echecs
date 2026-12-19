@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
-import { OPENINGS, getLine, type Line, type Opening } from './lib/repertoire'
+import { getLine, getOpening, type Line, type Opening } from './lib/repertoire'
 import { goBack, navigate, useRoute } from './lib/router'
 import { SPRITE } from './lib/art'
 import { useStore } from './lib/store'
@@ -14,7 +14,7 @@ import { Train } from './screens/Train'
 // Chargé à la première visite de l'onglet, depuis la mémoire du téléphone.
 const Tactics = lazy(() => import('./screens/Tactics'))
 
-const isOpening = (value: string | undefined): value is Opening => !!value && Object.hasOwn(OPENINGS, value)
+const isOpening = (value: string | undefined): value is Opening => !!getOpening(value)
 
 export function App() {
   const { ready, settings, saveFailed, progress } = useStore()
@@ -47,7 +47,9 @@ function Screen() {
   const line = arg ? getLine(arg) : undefined
   if (page === 'ouverture' && isOpening(arg)) {
     const selected = third ? getLine(third) : undefined
-    return <OpeningPage key={arg} opening={arg} selected={selected?.opening === arg ? selected : undefined} />
+    return (
+      <OpeningPage key={arg} opening={arg} selected={selected?.opening === arg ? selected : undefined} ideas={third === 'idees'} />
+    )
   }
   if (page === 'surprise' && isOpening(arg)) return <Surprise key={arg} opening={arg} />
   if (page === 'tactique') {

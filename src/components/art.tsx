@@ -12,7 +12,8 @@ export const Icon = ({ name }: { name: IconName }) => (
   </svg>
 )
 
-export type Place = 'sicilian' | 'kings-indian' | 'tactique'
+/** Un lieu : l'identifiant d'une ouverture, ou « tactique ». */
+export type Place = string
 
 export const Scene = ({ place }: { place: Place }) => (
   <svg className="scene" aria-hidden="true">

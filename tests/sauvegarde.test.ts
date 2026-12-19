@@ -34,4 +34,14 @@ describe('Export et import', () => {
   ])('refusent %s', (_name, text) => {
     expect(() => importProgress(text)).toThrow(/Ce fichier/)
   })
+
+  it('acceptent une ancienne sauvegarde qui contient des variantes supprimées (kid-pirc, kid-qid)', () => {
+    const v = { level: 2, due: '2026-03-10', firstSeen: '2026-03-01', lastPlayed: '2026-03-08' }
+    const old = { variants: { 'kid-pirc': v, 'kid-qid': v, 'kid-base': v }, puzzles: {}, days: ['2026-03-08'] }
+    const file = JSON.stringify({ app: 'ouvertures-echecs', version: 2, progress: old })
+    const imported = importProgress(file)
+    expect(imported.variants['kid-pirc']).toEqual(v)
+    expect(imported.variants['kid-qid']).toEqual(v)
+    expect(importProgress(exportProgress(imported))).toStrictEqual(imported)
+  })
 })

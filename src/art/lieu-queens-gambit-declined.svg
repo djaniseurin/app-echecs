@@ -1,0 +1,74 @@
+<symbol id="lieu-queens-gambit-declined" viewBox="0 0 400 340" preserveAspectRatio="xMidYMax slice">
+<title>Queen's Gambit Declined : château fort au bord d'une rivière, en automne</title>
+<defs>
+<linearGradient id="g-ciel" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#e46b3c"/>
+<stop offset="0.6" stop-color="#f6b26b"/>
+<stop offset="1" stop-color="#fde3b0"/>
+</linearGradient>
+</defs>
+<rect x="0" y="0" width="400" height="340" fill="url(#g-ciel)"/>
+<circle cx="318" cy="96" r="34" fill="#ffe9b8"/>
+<circle cx="318" cy="96" r="50" fill="#ffe9b8" opacity="0.2"/>
+<path d="M-20 190 Q53.3 176 126.7 190 Q200 204 273.3 190 Q346.7 176 420 190 V350 H-20Z" fill="#c9763f"/>
+<path d="M-20 206 Q35 216 90 206 Q145 196 200 206 Q255 216 310 206 Q365 196 420 206 V350 H-20Z" fill="#a85a2a"/>
+<rect x="158" y="132" width="52.1" height="86" fill="#d9c2a5"/>
+<rect x="210.1" y="132" width="31.9" height="86" fill="#a98d6c"/>
+<rect x="158" y="127.1" width="4.9" height="4.9" fill="#d9c2a5"/>
+<rect x="167.9" y="127.1" width="4.9" height="4.9" fill="#d9c2a5"/>
+<rect x="177.8" y="127.1" width="4.9" height="4.9" fill="#d9c2a5"/>
+<rect x="187.6" y="127.1" width="4.9" height="4.9" fill="#d9c2a5"/>
+<rect x="197.5" y="127.1" width="4.9" height="4.9" fill="#d9c2a5"/>
+<rect x="207.4" y="127.1" width="4.9" height="4.9" fill="#d9c2a5"/>
+<rect x="217.3" y="127.1" width="4.9" height="4.9" fill="#a98d6c"/>
+<rect x="227.2" y="127.1" width="4.9" height="4.9" fill="#a98d6c"/>
+<rect x="237.1" y="127.1" width="4.9" height="4.9" fill="#a98d6c"/>
+<rect x="126" y="158" width="24.8" height="64" fill="#e3cfb5"/>
+<rect x="150.8" y="158" width="15.2" height="64" fill="#b09474"/>
+<rect x="126" y="152.3" width="5.7" height="5.7" fill="#e3cfb5"/>
+<rect x="137.4" y="152.3" width="5.7" height="5.7" fill="#e3cfb5"/>
+<rect x="148.9" y="152.3" width="5.7" height="5.7" fill="#e3cfb5"/>
+<rect x="160.3" y="152.3" width="5.7" height="5.7" fill="#b09474"/>
+<rect x="234" y="158" width="24.8" height="64" fill="#e3cfb5"/>
+<rect x="258.8" y="158" width="15.2" height="64" fill="#b09474"/>
+<rect x="234" y="152.3" width="5.7" height="5.7" fill="#e3cfb5"/>
+<rect x="245.4" y="152.3" width="5.7" height="5.7" fill="#e3cfb5"/>
+<rect x="256.9" y="152.3" width="5.7" height="5.7" fill="#e3cfb5"/>
+<rect x="268.3" y="152.3" width="5.7" height="5.7" fill="#b09474"/>
+<path d="M152 132 L200 92 L248 132Z" fill="#7a2f22"/>
+<path d="M200 92 L248 132 H200Z" fill="#561f17"/>
+<path d="M190 218 V192 A10 10 0 0 1 210 192 V218Z" fill="#3b2a20"/>
+<path d="M170 161 V150.5 A4.5 4.5 0 0 1 179 150.5 V161Z" fill="#ffd98a"/>
+<path d="M214 161 V150.5 A4.5 4.5 0 0 1 223 150.5 V161Z" fill="#ffd98a"/>
+<path d="M137 189 V180 A4 4 0 0 1 145 180 V189Z" fill="#ffd98a"/>
+<path d="M251 189 V180 A4 4 0 0 1 259 180 V189Z" fill="#ffd98a"/>
+<rect x="198.8" y="66" width="2.4" height="26" fill="#3b2a20"/>
+<path d="M200 67 L222 73 L200 79Z" fill="#2d5fb4"/>
+<rect x="57.4" y="208.2" width="5.3" height="19.8" fill="#5a3820"/>
+<circle cx="60" cy="192.8" r="22" fill="#e2702a"/>
+<path d="M60 170.8 A22 22 0 0 1 60 214.8 Q71 192.8 60 170.8Z" fill="#b8501a"/>
+<rect x="96.1" y="221.6" width="3.8" height="14.4" fill="#5a3820"/>
+<circle cx="98" cy="210.4" r="16" fill="#f2a33a"/>
+<path d="M98 194.4 A16 16 0 0 1 98 226.4 Q106 210.4 98 194.4Z" fill="#c97c1c"/>
+<rect x="325.1" y="208.4" width="5.8" height="21.6" fill="#5a3820"/>
+<circle cx="328" cy="191.6" r="24" fill="#c9452a"/>
+<path d="M328 167.6 A24 24 0 0 1 328 215.6 Q340 191.6 328 167.6Z" fill="#9a2f1c"/>
+<rect x="364.2" y="224.5" width="3.6" height="13.5" fill="#5a3820"/>
+<circle cx="366" cy="214" r="15" fill="#f2a33a"/>
+<path d="M366 199 A15 15 0 0 1 366 229 Q373.5 214 366 199Z" fill="#c97c1c"/>
+<path d="M-20 236 Q24 228 68 236 Q112 244 156 236 Q200 228 244 236 Q288 244 332 236 Q376 228 420 236 V350 H-20Z" fill="#8c4a24"/>
+<path d="M-10 262 C80 250 150 258 210 256 C280 254 340 246 410 252 V300 H-10Z" fill="#3f7fa8"/>
+<path d="M-10 270 C80 260 150 266 210 264 C280 262 340 256 410 260 V300 H-10Z" fill="#2d6a92"/>
+<path d="M60 274h40M180 282h56M300 272h44M120 290h30" stroke="#9fd0ea" stroke-width="3" stroke-linecap="round"/>
+<path d="M-10 300 C70 290 150 298 220 300 C290 302 340 292 410 296 V350 H-10Z" fill="#7a3f1f"/>
+<circle cx="40" cy="312" r="3" fill="#f2a33a"/>
+<circle cx="92" cy="318" r="3" fill="#f2a33a"/>
+<circle cx="160" cy="310" r="3" fill="#f2a33a"/>
+<circle cx="236" cy="316" r="3" fill="#f2a33a"/>
+<circle cx="300" cy="310" r="3" fill="#f2a33a"/>
+<circle cx="366" cy="318" r="3" fill="#f2a33a"/>
+<circle cx="66" cy="322" r="3" fill="#e2702a"/>
+<circle cx="130" cy="324" r="3" fill="#e2702a"/>
+<circle cx="270" cy="322" r="3" fill="#e2702a"/>
+<circle cx="338" cy="326" r="3" fill="#e2702a"/>
+</symbol>

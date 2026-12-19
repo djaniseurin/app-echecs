@@ -1,13 +1,17 @@
 import { useSyncExternalStore } from 'react'
 import * as db from './db'
 import { toDay } from './dates'
-import { emptyProgress, recordResult, type Progress, type VariantProgress } from './progress'
+import { DEFAULT_REVIEW, emptyProgress, recordResult, type Progress, type VariantProgress } from './progress'
 import { withStage } from './stage'
 
 export interface Settings {
   theme: 'auto' | 'light' | 'dark'
   sound: boolean
   vibrate: boolean
+  /** Ouvertures d'où viennent les nouvelles variantes. */
+  openings: string[]
+  /** Nouvelles variantes par jour, de 1 à 5. */
+  newPerDay: number
   /** Vrai une fois l'écran de premier lancement passé. */
   onboarded: boolean
 }
@@ -22,7 +26,7 @@ interface State {
   applyUpdate?: () => void
 }
 
-const DEFAULT_SETTINGS: Settings = { theme: 'auto', sound: true, vibrate: true, onboarded: false }
+const DEFAULT_SETTINGS: Settings = { theme: 'auto', sound: true, vibrate: true, onboarded: false, openings: [...DEFAULT_REVIEW.openings], newPerDay: DEFAULT_REVIEW.newPerDay }
 
 let state: State = {
   ready: false,
@@ -94,3 +98,6 @@ export function saveResult(id: string, errors: number) {
 }
 
 export const setUpdate = (applyUpdate: () => void) => set({ applyUpdate })
+
+/** Réglages de la file de révision, à passer à reviewQueue. */
+export const reviewOptions = (settings: Settings = state.settings) => ({ openings: settings.openings, newPerDay: settings.newPerDay })

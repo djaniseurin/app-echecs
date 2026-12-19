@@ -37,7 +37,7 @@ export function Learn({ line, parent, isNew = false, onTrain }: {
   return (
     <div className="screen seance">
       <Header title={line.name} subtitle={isNew ? `Nouvelle variante : ${line.trigger}` : line.trigger} parent={parent} />
-      <Board fen={line.fens[ply]} lastMove={current} animate={forward} />
+      <Board fen={line.fens[ply]} side={line.side} lastMove={current} animate={forward} />
       <main className="panel">
         <Coach stage={progress.stage} mood={current ? 'explique' : 'reflechit'}>
           {current ? (

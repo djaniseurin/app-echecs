@@ -13,8 +13,8 @@ const withLevels = (n: number, level: number, base = emptyProgress()): Progress 
 })
 
 describe('Stades du dragon', () => {
-  it('suivent le nombre de variantes maîtrisées : 1, 4, 10, 16', () => {
-    expect([0, 1, 3, 4, 9, 10, 15, 16, 20].map(stageFor)).toEqual([0, 1, 1, 2, 2, 3, 3, 4, 4])
+  it('suivent le nombre de variantes maîtrisées : 1, 5, 15, 30', () => {
+    expect([0, 1, 4, 5, 14, 15, 29, 30, 60].map(stageFor)).toEqual([0, 1, 1, 2, 2, 3, 3, 4, 4])
     expect(STAGES.map((s) => s.id)).toEqual(['oeuf', 'eclosion', 'bebe', 'jeune', 'adulte'])
   })
 
@@ -29,19 +29,19 @@ describe('Stades du dragon', () => {
   })
 
   it('ne redescendent jamais, même si une variante perd son niveau', () => {
-    const grown = withStage(withLevels(4, 3))
+    const grown = withStage(withLevels(5, 3))
     expect(grown.stage).toBe(2)
-    expect(withStage(withLevels(4, 2, grown)).stage).toBe(2)
+    expect(withStage(withLevels(5, 2, grown)).stage).toBe(2)
   })
 
   it('sont gardés dans la sauvegarde', () => {
-    const p = withStage(withLevels(10, 3))
+    const p = withStage(withLevels(15, 3))
     expect(p.stage).toBe(3)
     expect(importProgress(exportProgress(p))).toStrictEqual(p)
   })
 
   it('sont recalculés pour une sauvegarde de version 2, qui n’en avait pas', () => {
-    const { stage: _, ...old } = withLevels(4, 3)
+    const { stage: _, ...old } = withLevels(5, 3)
     const file = JSON.stringify({ app: 'ouvertures-echecs', version: 2, progress: old })
     expect(importProgress(file).stage).toBe(2)
   })

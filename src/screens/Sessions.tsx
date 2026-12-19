@@ -3,14 +3,15 @@ import { toDay } from '../lib/dates'
 import { pickSurprise, reviewQueue } from '../lib/progress'
 import { lines, linesOf, type Opening } from '../lib/repertoire'
 import { goBack } from '../lib/router'
-import { getState } from '../lib/store'
+import { getState, reviewOptions } from '../lib/store'
 import { Learn } from './Learn'
 import { Train, type TrainProps } from './Train'
 import { Header } from '../components/ui'
 
-const firstDue = () => reviewQueue(lines, getState().progress, toDay())[0]
+const queue = () => reviewQueue(lines, getState().progress, toDay(), reviewOptions())
+const firstDue = () => queue()[0]
 
-/** « Réviser aujourd'hui » : enchaîne les variantes dues, puis la nouvelle du jour. */
+/** « Réviser aujourd'hui » : enchaîne les variantes dues, puis les nouvelles du jour. */
 export function Review() {
   const [item, setItem] = useState(firstDue)
   const [learning, setLearning] = useState(item?.isNew ?? false)
@@ -41,7 +42,7 @@ export function Review() {
 /** Remplace « Continuer » par « Terminer » quand il ne reste plus rien à revoir. */
 function TrainWithNext(props: Omit<TrainProps, 'onRestart'>) {
   const [round, setRound] = useState(0)
-  const more = reviewQueue(lines, getState().progress, toDay()).some((i) => i.line.id !== props.line.id)
+  const more = queue().some((i) => i.line.id !== props.line.id)
   return (
     <Train
       key={round}
