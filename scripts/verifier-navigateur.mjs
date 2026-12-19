@@ -559,7 +559,7 @@ await check('le réglage « Son » coupe tous les sons', async () => {
   assert.deepEqual((await sounds()).map((s) => s.son), ['move'])
 })
 
-await check('le bouton de don est en bas des réglages, et nulle part ailleurs', async () => {
+await check('le bouton de don est en haut des réglages, et nulle part ailleurs', async () => {
   // Absent de l'écran d'entraînement.
   await page.evaluate((id) => { location.hash = '/entrainer/' + id }, 'sic-dra')
   await page.locator('.board').waitFor()
@@ -572,8 +572,8 @@ await check('le bouton de don est en bas des réglages, et nulle part ailleurs',
   assert.equal(await lien.getAttribute('rel'), 'noopener noreferrer')
   await page.getByText("Dragonnet est gratuite et sans pub. Si elle t'aide, tu peux m'offrir un petit don.").waitFor()
   assert.match(await page.locator('.soutien').innerText(), /Version \d+\.\d+\.\d+/)
-  // Le dernier élément de l'écran Réglages.
-  assert.equal(await page.locator('.soutien').evaluate((e) => !e.nextElementSibling), true)
+  // Le premier élément de l'écran Réglages.
+  assert.equal(await page.locator('.soutien').evaluate((e) => !e.previousElementSibling), true)
   const box = await lien.boundingBox()
   assert.ok(box.height >= 44, `bouton haut de ${box.height} px`)
   await lien.scrollIntoViewIfNeeded()

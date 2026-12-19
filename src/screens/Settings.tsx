@@ -78,6 +78,7 @@ export function Settings() {
     <div className="screen">
       <Header title="Réglages" parent="/" />
       <main className="settings">
+        <Soutien />
         <Growth progress={progress} />
         <section>
           <fieldset>
@@ -208,8 +209,6 @@ export function Settings() {
           </button>
           <p role="status" className={message?.bad ? 'status bad' : 'status'}>{message?.text}</p>
         </section>
-
-        <Soutien />
       </main>
 
       <dialog ref={dialog} onClose={() => setQuestion(undefined)} aria-labelledby="question">
